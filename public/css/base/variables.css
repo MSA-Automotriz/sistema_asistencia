@@ -1,0 +1,41 @@
+/* ==========================================================================
+   VARIABLES & DESIGN TOKENS
+   ========================================================================== */
+
+:root {
+  --primary: #e30613;
+  --primary-hover: #c20511;
+  --secondary: #111111;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --border: #e5e7eb;
+  --gray: #9ca3af;
+  --dark-gray: #4b5563;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+  --purple: #8b5cf6;
+  --cyan: #06b6d4;
+  --ink: var(--secondary);
+  --ink-soft: var(--dark-gray);
+  --paper: var(--background);
+  --paper-deep: #f5f5f5;
+  --line: var(--border);
+  --teal: var(--primary);
+  --teal-soft: #dcfce7;
+  --coral: var(--danger);
+  --coral-soft: #fee2e2;
+  --amber: var(--warning);
+  --amber-soft: #fef3c7;
+  --charcoal: var(--secondary);
+  --shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-nav: 0 -6px 24px rgba(15, 23, 42, 0.08);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --bottom-nav-height: 68px;
+  --font: 'Aptos', 'Segoe UI Variable', 'Trebuchet MS', sans-serif;
+}

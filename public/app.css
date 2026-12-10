@@ -1,0 +1,33 @@
+/* ==========================================================================
+   MSA ASISTENCIA - MASTER STYLESHEET ENTRYPOINT
+   ==========================================================================
+   This file orchestrates all modular CSS sub-systems while preserving
+   100% of visual design, design tokens, responsive breakpoints, and animations.
+   ========================================================================== */
+
+/* 1. Base Foundation & Design Tokens */
+@import './css/base/variables.css';
+@import './css/base/reset.css';
+@import './css/base/layout.css';
+
+/* 2. Reusable UI Components */
+@import './css/components/buttons.css';
+@import './css/components/forms.css';
+@import './css/components/tables.css';
+@import './css/components/cards.css';
+@import './css/components/dialogs.css';
+@import './css/components/notifications.css';
+@import './css/components/badges.css';
+
+/* 3. View-Specific Layouts & Pages */
+@import './css/views/auth.css';
+@import './css/views/dashboard.css';
+@import './css/views/attendance.css';
+@import './css/views/organization.css';
+@import './css/views/requests.css';
+@import './css/views/reports.css';
+@import './css/views/profile.css';
+@import './css/views/users.css';
+@import './css/views/audit.css';
+@import './css/views/calendar.css';
+@import './css/views/tickets.css';

@@ -1,0 +1,565 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-1.1.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+}
+
+enum AttendanceType {
+  CHECK_IN
+  BREAK_OUT
+  BREAK_IN
+  CHECK_OUT
+}
+
+enum AttendanceStatus {
+  ON_TIME
+  LATE
+  EARLY_DEPARTURE
+  OUTSIDE_GEOFENCE
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+}
+
+enum ScheduleType {
+  NORMAL
+  NIGHT
+  ROTATING
+  PART_TIME
+  FLEXIBLE
+}
+
+enum DeviceStatus {
+  PENDING
+  AUTHORIZED
+  BLOCKED
+}
+
+enum AnnouncementStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum BackupType {
+  DATABASE
+  FILES
+}
+
+enum BackupStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum TicketStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REJECTED
+}
+
+enum TicketCategory {
+  HARDWARE
+  SOFTWARE
+  NETWORK
+  ATTENDANCE_SYSTEM
+  EMAIL
+  PRINTER
+  OTHER
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model Company {
+  id String @id @default(cuid())
+  name String
+  taxId String @unique
+  email String?
+  phone String?
+  address String?
+  timeZone String @default("America/Lima")
+  logoUrl String?
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sites Site[]
+  departments Department[]
+  positions Position[]
+  employees Employee[]
+  holidays Holiday[]
+  settings Setting[]
+  announcements Announcement[]
+  backups BackupRecord[]
+  tickets SupportTicket[]
+}
+
+model Site {
+  id String @id @default(cuid())
+  companyId String
+  name String
+  address String
+  latitude Float
+  longitude Float
+  radiusMeters Int @default(10)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employees Employee[]
+  attendances Attendance[]
+  schedules SiteSchedule[]
+  offlineAttendanceTokens OfflineAttendanceToken[]
+  tickets SupportTicket[]
+  @@unique([companyId, name])
+}
+
+model Role {
+  id String @id @default(cuid())
+  name String @unique
+  description String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users User[]
+  rolePermissions RolePermission[]
+}
+
+model Permission {
+  id String @id @default(cuid())
+  code String @unique
+  description String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  rolePermissions RolePermission[]
+  userPermissions UserPermission[]
+}
+
+model RolePermission {
+  roleId String
+  permissionId String
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  firstName String
+  lastName String
+  status UserStatus @default(PENDING)
+  failedLoginAttempts Int @default(0)
+  lockedUntil DateTime?
+  emailVerifiedAt DateTime?
+  roleId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  role Role @relation(fields: [roleId], references: [id])
+  employee Employee?
+  sessions Session[]
+  notifications Notification[]
+  audits AuditLog[]
+  passwordResetTokens PasswordResetToken[]
+  recoveryQuestions RecoveryQuestion[]
+  userPermissions UserPermission[]
+  devices Device[]
+  offlineAttendanceTokens OfflineAttendanceToken[]
+  pushSubscriptions PushSubscription[]
+  createdTickets SupportTicket[] @relation("TicketCreator")
+  assignedTickets SupportTicket[] @relation("TicketAssignee")
+  resolvedTickets SupportTicket[] @relation("TicketResolver")
+}
+
+model UserPermission {
+  userId String
+  permissionId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  @@id([userId, permissionId])
+}
+
+model RecoveryQuestion {
+  id String @id @default(cuid())
+  userId String
+  question String
+  answerHash String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, question])
+}
+
+model Department {
+  id String @id @default(cuid())
+  companyId String
+  name String
+  description String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employees Employee[]
+  @@unique([companyId, name])
+}
+
+model Position {
+  id String @id @default(cuid())
+  companyId String
+  name String
+  description String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employees Employee[]
+  @@unique([companyId, name])
+}
+
+model Schedule {
+  id String @id @default(cuid())
+  name String
+  type ScheduleType @default(NORMAL)
+  startTime String
+  endTime String
+  toleranceMinutes Int @default(0)
+  flexibleWindowMinutes Int @default(0)
+  breakStartTime String?
+  breakEndTime String?
+  breakMinutes Int @default(0)
+  workDays Json?
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  employees Employee[]
+  sites SiteSchedule[]
+}
+
+model SiteSchedule {
+  id String @id @default(cuid())
+  siteId String
+  scheduleId String
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  schedule Schedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  @@unique([siteId, scheduleId])
+}
+
+model Employee {
+  id String @id @default(cuid())
+  userId String @unique
+  companyId String
+  siteId String?
+  departmentId String?
+  positionId String?
+  scheduleId String?
+  supervisorId String?
+  employeeCode String @unique
+  profilePhotoUrl String?
+  hiredAt DateTime
+  birthDate DateTime? @db.Date
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id])
+  site Site? @relation(fields: [siteId], references: [id])
+  department Department? @relation(fields: [departmentId], references: [id])
+  position Position? @relation(fields: [positionId], references: [id])
+  schedule Schedule? @relation(fields: [scheduleId], references: [id])
+  supervisor Employee? @relation("EmployeeSupervisor", fields: [supervisorId], references: [id], onDelete: SetNull)
+  subordinates Employee[] @relation("EmployeeSupervisor")
+  attendances Attendance[]
+  vacations Vacation[]
+  workPermissions WorkPermission[]
+  licenses License[]
+  overtimeRequests OvertimeRequest[]
+}
+
+model Device {
+  id String @id @default(cuid())
+  userId String
+  fingerprint String
+  name String?
+  userAgent String?
+  ipAddress String?
+  status DeviceStatus @default(PENDING)
+  lastSeenAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, fingerprint])
+  @@index([userId, status])
+}
+
+model OfflineAttendanceToken {
+  id String @id @default(cuid())
+  userId String
+  siteId String
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  @@index([userId, expiresAt])
+  @@index([siteId, expiresAt])
+}
+
+model Attendance {
+  id String @id @default(cuid())
+  employeeId String
+  siteId String
+  type AttendanceType
+  status AttendanceStatus
+  recordedAt DateTime @default(now())
+  latitude Float
+  longitude Float
+  distanceMeters Float
+  approximateAddress String?
+  ipAddress String?
+  browser String?
+  operatingSystem String?
+  device String?
+  connectionType String?
+  excessMinutes Int?
+  employee Employee @relation(fields: [employeeId], references: [id])
+  site Site @relation(fields: [siteId], references: [id])
+  @@index([employeeId, recordedAt])
+}
+
+model Vacation {
+  id String @id @default(cuid())
+  employeeId String
+  startDate DateTime
+  endDate DateTime
+  status RequestStatus @default(PENDING)
+  reason String?
+  approvedById String?
+  reviewedAt DateTime?
+  reviewNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model WorkPermission {
+  id String @id @default(cuid())
+  employeeId String
+  startDate DateTime
+  endDate DateTime
+  status RequestStatus @default(PENDING)
+  reason String
+  documentUrl String?
+  reviewedById String?
+  reviewedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model OvertimeRequest {
+  id String @id @default(cuid())
+  employeeId String
+  date DateTime
+  requestedMinutes Int
+  reason String
+  status RequestStatus @default(PENDING)
+  reviewedById String?
+  reviewedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  @@index([employeeId, date])
+  @@index([status, date])
+}
+
+model License {
+  id String @id @default(cuid())
+  employeeId String
+  startDate DateTime
+  endDate DateTime
+  status RequestStatus @default(PENDING)
+  type String
+  reason String?
+  documentUrl String?
+  reviewedById String?
+  reviewedAt DateTime?
+  reviewNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model Holiday {
+  id String @id @default(cuid())
+  companyId String
+  date DateTime
+  name String
+  createdAt DateTime @default(now())
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  @@unique([companyId, date])
+}
+
+model Setting {
+  id String @id @default(cuid())
+  companyId String
+  key String
+  value String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  @@unique([companyId, key])
+}
+
+model Notification {
+  id String @id @default(cuid())
+  userId String
+  title String
+  body String
+  type String?
+  metadata Json?
+  channel NotificationChannel @default(IN_APP)
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Announcement {
+  id String @id @default(cuid())
+  companyId String
+  title String
+  body String
+  status AnnouncementStatus @default(DRAFT)
+  audienceRoleId String?
+  publishedAt DateTime?
+  expiresAt DateTime?
+  createdById String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  @@index([companyId, status, publishedAt])
+}
+
+model BackupRecord {
+  id String @id @default(cuid())
+  companyId String
+  type BackupType
+  status BackupStatus @default(PENDING)
+  storagePath String?
+  errorMessage String?
+  startedAt DateTime?
+  completedAt DateTime?
+  createdById String?
+  createdAt DateTime @default(now())
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  @@index([companyId, status, createdAt])
+}
+
+model Session {
+  id String @id @default(cuid())
+  userId String
+  refreshTokenHash String @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  rememberMe Boolean @default(false)
+  ipAddress String?
+  userAgent String?
+  lastActiveAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, expiresAt])
+}
+
+model PasswordResetToken {
+  id String @id @default(cuid())
+  userId String
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id String @id @default(cuid())
+  userId String?
+  action String
+  entity String
+  entityId String?
+  ipAddress String?
+  device String?
+  metadata Json?
+  createdAt DateTime @default(now())
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@index([entity, entityId])
+  @@index([userId, createdAt])
+}
+
+model PushSubscription {
+  id String @id @default(cuid())
+  userId String
+  endpoint String @unique @db.VarChar(500)
+  p256dh String @db.Text
+  auth String @db.VarChar(255)
+  userAgent String? @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model SupportTicket {
+  id String @id @default(cuid())
+  ticketNumber String @unique
+  userId String
+  companyId String
+  siteId String?
+  title String
+  category TicketCategory @default(OTHER)
+  priority TicketPriority @default(MEDIUM)
+  description String @db.Text
+  evidenceUrl String?
+  status TicketStatus @default(PENDING)
+  assignedToId String?
+  resolutionNote String? @db.Text
+  resolvedAt DateTime?
+  resolvedById String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation("TicketCreator", fields: [userId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  site Site? @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  assignedTo User? @relation("TicketAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  resolvedBy User? @relation("TicketResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([companyId, status])
+  @@index([createdAt])
+}

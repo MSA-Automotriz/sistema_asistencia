@@ -1,0 +1,13 @@
+node_modules/
+.env
+*.env
+config.env
+app.env
+coverage/
+*.log
+logs/*.log
+!logs/.gitkeep
+prisma/*.dbnode_modules
+public/uploads/*
+!public/uploads/**/.gitkeep
+scratch/

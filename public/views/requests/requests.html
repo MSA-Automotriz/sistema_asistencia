@@ -1,0 +1,60 @@
+<div class="view-heading">
+  <div>
+    <p class="eyebrow" id="requests-view-eyebrow">Trámites y permisos</p>
+    <h2 id="requests-view-title">Mis Solicitudes</h2>
+  </div>
+  <div class="inline-actions">
+    <button id="open-request-dialog" class="primary-button" type="button">
+      Nueva solicitud
+    </button>
+    <button id="refresh-requests" class="quiet-button" type="button">Actualizar</button>
+  </div>
+</div>
+
+<div class="requests-toolbar">
+  <div class="requests-tabs" role="tablist" aria-label="Categorías de solicitudes">
+    <button class="activity-filter-btn active" data-request-tab="all" type="button">Todas</button>
+    <button class="activity-filter-btn" data-request-tab="work" type="button">Permisos</button>
+    <button class="activity-filter-btn" data-request-tab="overtime" type="button">Horas extra</button>
+    <button class="activity-filter-btn" data-request-tab="vacation" type="button">Vacaciones</button>
+    <button class="activity-filter-btn" data-request-tab="license" type="button">Licencias</button>
+  </div>
+  <div class="table-search-wrap requests-search-wrap">
+    <svg class="table-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+    <input id="requests-search" class="table-search-input" type="search" placeholder="Buscar por empleado o motivo..." />
+  </div>
+</div>
+
+<div id="request-columns" class="request-columns">
+  <section class="data-panel request-panel" data-request-panel="work">
+    <div class="panel-heading">
+      <h3>Permisos laborales</h3>
+      <span id="work-request-count" class="count-badge" title="Pendientes">0</span>
+    </div>
+    <div id="work-request-list" class="request-list"></div>
+  </section>
+  <section class="data-panel request-panel" data-request-panel="overtime">
+    <div class="panel-heading">
+      <h3>Horas extra</h3>
+      <span id="overtime-request-count" class="count-badge" title="Pendientes">0</span>
+    </div>
+    <div id="overtime-request-list" class="request-list"></div>
+  </section>
+  <section class="data-panel request-panel" data-request-panel="vacation">
+    <div class="panel-heading">
+      <h3>Vacaciones</h3>
+      <span id="vacation-request-count" class="count-badge" title="Pendientes">0</span>
+    </div>
+    <div id="vacation-request-list" class="request-list"></div>
+  </section>
+  <section class="data-panel request-panel" data-request-panel="license">
+    <div class="panel-heading">
+      <h3>Licencias</h3>
+      <span id="license-request-count" class="count-badge" title="Pendientes">0</span>
+    </div>
+    <div id="license-request-list" class="request-list"></div>
+  </section>
+</div>

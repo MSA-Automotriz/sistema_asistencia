@@ -1,0 +1,53 @@
+/* ==========================================================================
+   VIEW: ATTENDANCE (MARKING & GEOFENCING MAP)
+   ========================================================================== */
+
+.map-panel {
+  margin-top: 16px;
+}
+
+.geofence-map {
+  min-height: 280px;
+  height: min(52vh, 420px);
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+
+.location-readout {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  color: var(--ink-soft);
+  background: var(--paper);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 620px) {
+  .location-readout {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .location-readout .small-button {
+    width: 100%;
+    min-height: 38px;
+    border-radius: var(--radius-sm);
+  }
+  #submit-attendance {
+    min-height: 50px;
+    font-size: 0.96rem;
+    border-radius: var(--radius-md);
+  }
+  .geofence-map {
+    min-height: 240px;
+    height: min(44vh, 300px);
+  }
+}
