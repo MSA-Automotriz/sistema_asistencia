@@ -76,17 +76,32 @@ const calendarQuerySchema = z
 
 export const attendanceRouter = Router();
 
+const attendanceTypeLabels: Record<AttendanceType, string> = {
+  CHECK_IN: 'Entrada',
+  BREAK_OUT: 'Salida a refrigerio',
+  BREAK_IN: 'Retorno de refrigerio',
+  CHECK_OUT: 'Salida'
+};
+
 attendanceRouter.post(
   '/attendance/check',
   validate(attendanceSchema),
   async (request, response) => {
     const data = await attendance.execute(request.auth!.sub, request.body, meta(request));
+    const typeLabel = attendanceTypeLabels[data.type] || 'Asistencia';
     if (data.status === 'LATE') {
       await notifications.create({
         userId: request.auth!.sub,
-        title: 'Entrada registrada con tardanza',
-        body: 'Su entrada fue registrada fuera de la tolerancia del horario asignado.',
+        title: `${typeLabel} registrada con tardanza`,
+        body: 'Su marcación fue registrada fuera de la tolerancia del horario asignado.',
         type: 'LATE_ATTENDANCE'
+      });
+    } else {
+      await notifications.create({
+        userId: request.auth!.sub,
+        title: `${typeLabel} registrada`,
+        body: `Su ${typeLabel.toLowerCase()} fue registrada correctamente.`,
+        type: 'ATTENDANCE_RECORDED'
       });
     }
     auditEvent(request, 'CREATE', 'Attendance', data.id);

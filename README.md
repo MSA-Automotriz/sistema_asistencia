@@ -8,34 +8,38 @@ Plataforma empresarial de control de asistencia, gestión de recursos humanos y 
 
 ```mermaid
 flowchart LR
-  Client[Cliente SPA / PWA] --> WAF[WAF / Firewall de Aplicación]
-  WAF --> Middleware[Middlewares: Helmet / CORS / Rate Limit / Zod]
-  Middleware --> Routes[Rutas Modulares /api/v1]
-  Routes --> Controllers[Controladores]
-  Controllers --> UseCases[Casos de Uso / Reglas de Negocio]
-  UseCases --> Repositories[Prisma ORM Client]
-  Repositories --> MySQL[(MySQL 8.4)]
-  UseCases --> Audit[Auditoría / Winston Logger]
-  UseCases --> Push[Web Push Service]
+  Cliente["Cliente Web SPA / PWA (Móvil y Escritorio)"] --> Proxy["Proxy Inverso (Apache / Nginx)"]
+  Proxy --> WAF["Firewall de Aplicación (WAF)"]
+  WAF --> Middleware["Seguridad y Validación (Helmet, CORS, Rate Limit, Zod)"]
+  Middleware --> Rutas["Rutas REST Modulares (/api/v1)"]
+  Rutas --> Controladores["Controladores HTTP"]
+  Controladores --> CasosUso["Casos de Uso y Reglas de Negocio"]
+  CasosUso --> Prisma["Cliente Prisma ORM"]
+  Prisma --> MySQL[("Base de Datos MySQL")]
+  CasosUso --> Auditoria["Auditoría y Bitácora (Winston / AuditLog)"]
+  CasosUso --> Push["Servicio de Notificaciones Push (VAPID)"]
 ```
 
 ```mermaid
 erDiagram
-  COMPANY ||--o{ SITE : "posee"
-  COMPANY ||--o{ DEPARTMENT : "agrupa"
-  COMPANY ||--o{ POSITION : "define"
-  COMPANY ||--o{ EMPLOYEE : "emplea"
-  COMPANY ||--o{ SUPPORT_TICKET : "registra"
-  ROLE ||--o{ USER : "asigna"
-  ROLE ||--o{ ROLE_PERMISSION : "concede"
-  PERMISSION ||--o{ ROLE_PERMISSION : "define"
-  USER ||--o| EMPLOYEE : "vinculado a"
-  USER ||--o{ SESSION : "inicia"
-  USER ||--o{ DEVICE : "registra"
-  SITE ||--o{ ATTENDANCE : "delimita"
-  EMPLOYEE ||--o{ ATTENDANCE : "marca"
-  EMPLOYEE ||--o{ VACATION : "solicita"
-  EMPLOYEE ||--o{ WORK_PERMISSION : "tramita"
+  EMPRESA ||--o{ SEDE : "administra"
+  EMPRESA ||--o{ DEPARTAMENTO : "organiza"
+  EMPRESA ||--o{ CARGO : "define"
+  EMPRESA ||--o{ EMPLEADO : "contrata"
+  EMPRESA ||--o{ TICKET_SOPORTE : "registra"
+  ROL ||--o{ USUARIO : "asigna"
+  ROL ||--o{ ROL_PERMISO : "concede"
+  PERMISO ||--o{ ROL_PERMISO : "define"
+  USUARIO ||--o| EMPLEADO : "vinculado a"
+  USUARIO ||--o{ SESION : "inicia"
+  USUARIO ||--o{ DISPOSITIVO : "registra"
+  SEDE ||--o{ ASISTENCIA : "delimita geocerca"
+  HORARIO ||--o{ EMPLEADO : "rige jornada"
+  EMPLEADO ||--o{ ASISTENCIA : "marca"
+  EMPLEADO ||--o{ VACACIONES : "solicita"
+  EMPLEADO ||--o{ PERMISO_LABORAL : "tramita"
+  EMPLEADO ||--o{ HORAS_EXTRA : "requiere"
+  EMPLEADO ||--o{ LICENCIA : "presenta"
 ```
 
 ---
@@ -214,3 +218,11 @@ Con la aplicación en ejecución, la especificación interactiva de endpoints y 
 En la raíz del proyecto y en el portal web se encuentran disponibles los manuales de operación en formato PDF:
 * `Manual_de_Usuario_Administrador_MSA.pdf`
 * `Manual_de_Usuario_Empleado_MSA.pdf`
+
+## Otras Observaciones
+* Tener en cosnider
+
+## Requerimientos
+* Servidor VPS de 4 nuecleos, 4 GB de RAM (min), 50 GB de Almacenamiento (min), ancho de banda 2GB (min)
+* PHP 8.13
+* Laravel 13

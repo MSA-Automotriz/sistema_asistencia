@@ -3,7 +3,7 @@ import { query, queryAll } from './utils.js';
 import { clearMessage } from '../components/toast.js';
 import { ensureViewLoaded } from './view-loader.js';
 
-// Módulos funcionales
+// Módulos Funcionales del Sistema de Asistencia
 import { loadDashboard, loadStatistics, loadCalendar } from '../modules/dashboard/dashboard.js';
 import { loadHistory, updateAttendanceTypeSelection } from '../modules/attendance/attendance.js';
 import { loadAttendanceMap } from '../modules/attendance/geofence.js';
@@ -134,3 +134,5 @@ export async function setView(viewName) {
 if (typeof window !== 'undefined') {
   window.setView = setView;
 }
+
+

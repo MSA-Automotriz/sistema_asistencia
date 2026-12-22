@@ -5,6 +5,7 @@ import { showToast, showMessage } from '../../components/toast.js';
 import { deviceFingerprint, queueOfflineAttendance, prepareOfflinePermit } from './offline-sync.js';
 import { captureLocation } from './geofence.js';
 import { loadDashboard } from '../dashboard/dashboard.js';
+import { loadNotifications } from '../notifications/notifications.js';
 
 export function attendanceTypeLabel(type) {
   return (
@@ -150,6 +151,7 @@ export async function submitAttendance(event) {
       );
       void prepareOfflinePermit(false);
       void updateAttendanceTypeSelection();
+      void loadNotifications();
       if (state.session?.user?.permissions?.includes('dashboard.read')) void loadDashboard();
     } catch (error) {
       if (!/failed to fetch|network|internet/i.test(error.message)) throw error;
