@@ -129,8 +129,6 @@ export async function setView(viewName) {
   if (viewName === 'sessions') loadSessions();
   if (viewName === 'tickets') loadTickets();
 }
-
-
 if (typeof window !== 'undefined') {
   window.setView = setView;
 }

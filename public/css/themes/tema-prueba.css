@@ -1,0 +1,524 @@
+/* ==========================================================================
+   TEMA DE PRUEBA — "Rojo protagonista + tarjetas monocromas"
+   Solo se aplica cuando <html data-tema="prueba"> (ver /js/tema-prueba.js).
+   Paleta: rojo MSA #e30613, negro #111111 y blanco. No toca backend ni JS.
+   ========================================================================== */
+
+html[data-tema='prueba'] {
+  --tp-red-tint: rgba(227, 6, 19, 0.08);
+  --tp-ink-tint: rgba(17, 17, 17, 0.06);
+  --tp-shadow-card: 0 10px 26px rgba(17, 17, 17, 0.08);
+  --tp-glass: rgba(255, 255, 255, 0.16);
+  --tp-glass-line: rgba(255, 255, 255, 0.3);
+  --background: #f4f4f5;
+}
+
+html[data-tema='prueba'] body {
+  background: var(--background);
+}
+
+/* ---------- Cabecera roja ---------- */
+html[data-tema='prueba'] .workspace {
+  --ws-pad: clamp(18px, 3.5vw, 56px);
+}
+
+html[data-tema='prueba'] .topbar {
+  min-height: 84px;
+  margin: 0 calc(var(--ws-pad) * -1);
+  padding-inline: var(--ws-pad);
+  border-bottom: 0;
+  background: var(--primary);
+}
+
+html[data-tema='prueba'] #page-kicker {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+html[data-tema='prueba'] #page-title {
+  color: #ffffff;
+}
+
+html[data-tema='prueba'] .notification-button {
+  border-color: var(--tp-glass-line);
+  border-radius: 12px;
+  color: #ffffff;
+  background: var(--tp-glass);
+}
+
+html[data-tema='prueba'] .notification-count {
+  color: var(--primary);
+  background: #ffffff;
+  border-radius: 999px;
+}
+
+html[data-tema='prueba'] .topbar .install-app-button {
+  border-color: rgba(255, 255, 255, 0.6);
+  border-radius: 12px;
+  color: #ffffff;
+  background: transparent;
+}
+
+html[data-tema='prueba'] .topbar .install-app-button:hover {
+  color: var(--primary);
+  background: #ffffff;
+}
+
+html[data-tema='prueba'] #logout-button {
+  border-radius: 12px;
+  color: #ffffff;
+  background: var(--secondary);
+}
+
+html[data-tema='prueba'] .initials {
+  color: var(--primary);
+  background: #ffffff;
+}
+
+html[data-tema='prueba'] .account-identity strong {
+  color: #ffffff;
+}
+
+html[data-tema='prueba'] .account-identity small {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ---------- Hero rojo del Resumen ---------- */
+html[data-tema='prueba'] .view:has(#dashboard-date) {
+  padding-top: 0;
+}
+
+html[data-tema='prueba'] .view-heading:has(#dashboard-date) {
+  position: relative;
+  overflow: hidden;
+  flex-direction: row;
+  align-items: flex-end;
+  margin: 0 calc(var(--ws-pad) * -1) 0;
+  padding: 18px var(--ws-pad) 66px;
+  border-radius: 0 0 30px 30px;
+  color: #ffffff;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, 0.14) 0%, transparent 55%),
+    linear-gradient(180deg, var(--primary) 0%, #c60511 100%);
+}
+
+/* Detalle diagonal tipo automotriz */
+html[data-tema='prueba'] .view-heading:has(#dashboard-date)::before {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 46%;
+  content: '';
+  background: repeating-linear-gradient(120deg,
+      rgba(255, 255, 255, 0.07) 0 3px,
+      transparent 3px 16px);
+  clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+html[data-tema='prueba'] .view-heading:has(#dashboard-date)>* {
+  position: relative;
+}
+
+html[data-tema='prueba'] #dashboard-welcome {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+html[data-tema='prueba'] #dashboard-date {
+  color: #ffffff;
+}
+
+html[data-tema='prueba'] #refresh-dashboard {
+  display: inline-flex;
+  width: auto;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 16px 0 13px;
+  color: var(--primary);
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(17, 17, 17, 0.22);
+  font-size: 0.8rem;
+  font-weight: 850;
+}
+
+html[data-tema='prueba'] #refresh-dashboard::before {
+  width: 15px;
+  height: 15px;
+  content: '';
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e30613' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='23 4 23 10 17 10'/%3E%3Cpath d='M20.49 15a9 9 0 1 1-2.12-9.36L23 10'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html[data-tema='prueba'] #refresh-dashboard:hover {
+  color: #ffffff;
+  background: var(--secondary);
+}
+
+html[data-tema='prueba'] #refresh-dashboard:hover::before {
+  filter: brightness(0) invert(1);
+}
+
+html[data-tema='prueba'] #refresh-dashboard:active {
+  transform: scale(0.96);
+}
+
+/* Las tarjetas "flotan" sobre el rojo */
+html[data-tema='prueba'] .view-heading:has(#dashboard-date)+#admin-dashboard-view>.metrics-grid,
+html[data-tema='prueba'] .view-heading:has(#dashboard-date)~#employee-dashboard-view:not([hidden])>.employee-dashboard-grid {
+  position: relative;
+  z-index: 1;
+  margin-top: -46px;
+}
+
+/* ---------- Tarjetas de indicadores monocromas ---------- */
+html[data-tema='prueba'] .metric-card {
+  --acc: var(--secondary);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(17, 17, 17, 0.06);
+  border-radius: 18px;
+  padding-left: 20px;
+  color: var(--ink);
+  background: #ffffff;
+  box-shadow: var(--tp-shadow-card);
+}
+
+html[data-tema='prueba'] .metric-card.metric-coral,
+html[data-tema='prueba'] .metric-card.metric-amber {
+  --acc: var(--primary);
+}
+
+html[data-tema='prueba'] .metric-card::before {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  content: '';
+  background: var(--acc);
+}
+
+html[data-tema='prueba'] .metric-card span {
+  padding-right: 38px;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.25;
+}
+
+html[data-tema='prueba'] .metric-card strong {
+  color: var(--acc);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+html[data-tema='prueba'] .metric-card small {
+  color: #6b7280;
+  font-weight: 600;
+}
+
+html[data-tema='prueba'] .metric-card:not(article):hover {
+  border-color: rgba(17, 17, 17, 0.12);
+  box-shadow: 0 16px 32px rgba(17, 17, 17, 0.13);
+}
+
+html[data-tema='prueba'] .metric-card:focus {
+  outline: none;
+}
+
+html[data-tema='prueba'] .metric-card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+html[data-tema='prueba'] .metric-card:not(article):active {
+  transform: scale(0.98);
+}
+
+/* Entrada escalonada de las tarjetas */
+@keyframes tp-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html[data-tema='prueba'] .metrics-grid .metric-card {
+  animation: tp-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+html[data-tema='prueba'] .metrics-grid .metric-card:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+html[data-tema='prueba'] .metrics-grid .metric-card:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+html[data-tema='prueba'] .metrics-grid .metric-card:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+html[data-tema='prueba'] .metrics-grid .metric-card:nth-child(5) {
+  animation-delay: 180ms;
+}
+
+html[data-tema='prueba'] .metrics-grid .metric-card:nth-child(6) {
+  animation-delay: 225ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-tema='prueba'] .metrics-grid .metric-card {
+    animation: none;
+  }
+}
+
+/* Iconos de los indicadores del Resumen */
+html[data-tema='prueba'] #admin-dashboard-view .metric-card::after {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  content: '';
+  background-color: var(--tp-ink-tint);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 17px;
+}
+
+html[data-tema='prueba'] #admin-dashboard-view .metric-coral::after,
+html[data-tema='prueba'] #admin-dashboard-view .metric-amber::after {
+  background-color: var(--tp-red-tint);
+}
+
+html[data-tema='prueba'] #admin-dashboard-view .metric-teal::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpolyline points='16 11 18 13 22 9'/%3E%3C/svg%3E");
+}
+
+html[data-tema='prueba'] #admin-dashboard-view .metric-coral::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e30613' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cline x1='17' y1='8' x2='22' y2='13'/%3E%3Cline x1='22' y1='8' x2='17' y2='13'/%3E%3C/svg%3E");
+}
+
+html[data-tema='prueba'] #admin-dashboard-view .metric-amber::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e30613' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E");
+}
+
+html[data-tema='prueba'] #admin-dashboard-view .metric-charcoal::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2h4'/%3E%3Cpath d='M12 14l3-3'/%3E%3Ccircle cx='12' cy='14' r='8'/%3E%3C/svg%3E");
+}
+
+html[data-tema='prueba'] #admin-dashboard-view .metric-sand::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='22 7 13.5 15.5 8.5 10.5 2 17'/%3E%3Cpolyline points='16 7 22 7 22 13'/%3E%3C/svg%3E");
+}
+
+html[data-tema='prueba'] #admin-dashboard-view .metric-ink::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cline x1='9' y1='13' x2='15' y2='13'/%3E%3Cline x1='9' y1='17' x2='13' y2='17'/%3E%3C/svg%3E");
+}
+
+/* ---------- Paneles, botones y detalles ---------- */
+html[data-tema='prueba'] .data-panel {
+  border-color: rgba(17, 17, 17, 0.06);
+  border-radius: 20px;
+  box-shadow: 0 6px 20px rgba(17, 17, 17, 0.06);
+}
+
+html[data-tema='prueba'] .data-panel h3 {
+  font-weight: 850;
+  letter-spacing: -0.01em;
+}
+
+html[data-tema='prueba'] .empty-state {
+  margin: 12px 0 2px;
+  padding: 14px 16px;
+  border: 1px dashed rgba(17, 17, 17, 0.14);
+  border-radius: 12px;
+  background: #fafafa;
+  color: #6b7280;
+  font-size: 0.83rem;
+}
+
+html[data-tema='prueba'] .primary-button,
+html[data-tema='prueba'] .quiet-button {
+  border-radius: 12px;
+}
+
+html[data-tema='prueba'] .small-button.primary-button {
+  border-color: var(--primary);
+  border-radius: 999px;
+  padding: 6px 14px;
+  color: #ffffff;
+  background: var(--primary);
+  box-shadow: 0 6px 14px rgba(227, 6, 19, 0.25);
+}
+
+html[data-tema='prueba'] .small-button.primary-button:hover {
+  background: var(--primary-hover);
+}
+
+html[data-tema='prueba'] .announcement-badge {
+  color: var(--primary);
+  background: var(--tp-red-tint);
+}
+
+html[data-tema='prueba'] .announcement-card-hero {
+  border-radius: 14px;
+}
+
+html[data-tema='prueba'] .chart-bar {
+  border-radius: 5px 5px 0 0;
+}
+
+html[data-tema='prueba'] .chart-bar.late,
+html[data-tema='prueba'] .entry-amber::before {
+  background: var(--secondary);
+}
+
+html[data-tema='prueba'] .chart-summary-card,
+html[data-tema='prueba'] .activity-card-item,
+html[data-tema='prueba'] .roster-row {
+  border-radius: 12px;
+}
+
+html[data-tema='prueba'] .summary-value.text-teal {
+  color: var(--ink);
+}
+
+html[data-tema='prueba'] .summary-value.text-amber {
+  color: var(--primary);
+}
+
+html[data-tema='prueba'] .activity-avatar {
+  background: var(--secondary);
+}
+
+html[data-tema='prueba'] .nav-item {
+  border-radius: 10px;
+}
+
+html[data-tema='prueba'] .sidebar {
+  box-shadow: inset -3px 0 0 var(--primary);
+}
+
+/* ---------- Móvil / tablet ---------- */
+@media (max-width: 900px) {
+  html[data-tema='prueba'] .workspace {
+    --ws-pad: 14px;
+  }
+
+  html[data-tema='prueba'] .topbar {
+    min-height: 64px;
+    background: var(--primary);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  html[data-tema='prueba'] .mobile-nav-button {
+    border-color: var(--tp-glass-line);
+    border-radius: 12px;
+    color: #ffffff;
+    background: var(--tp-glass);
+    box-shadow: none;
+  }
+
+  html[data-tema='prueba'] .mobile-bottom-nav {
+    border-top: 0;
+    border-radius: 22px 22px 0 0;
+    background: #ffffff;
+    box-shadow: 0 -8px 28px rgba(17, 17, 17, 0.1);
+  }
+
+  html[data-tema='prueba'] .mobile-nav-item svg {
+    box-sizing: content-box;
+    padding: 4px 16px;
+    border-radius: 999px;
+    transition: background 180ms ease, color 180ms ease;
+  }
+
+  html[data-tema='prueba'] .mobile-nav-item.active,
+  html[data-tema='prueba'] .mobile-nav-item:hover {
+    color: var(--primary);
+    background: transparent;
+  }
+
+  html[data-tema='prueba'] .mobile-nav-item.active svg {
+    color: #ffffff;
+    background: var(--primary);
+  }
+
+  html[data-tema='prueba'] .mobile-nav-item:not(.active):hover svg {
+    background: var(--tp-red-tint);
+  }
+}
+
+@media (max-width: 620px) {
+
+  /* Botones de cabecera solo con icono para que el título no se corte */
+  html[data-tema='prueba'] #logout-button:not([hidden]),
+  html[data-tema='prueba'] .topbar .install-app-button:not([hidden]) {
+    display: inline-grid;
+    width: 38px;
+    min-height: 38px;
+    padding: 0;
+    place-items: center;
+    font-size: 0;
+  }
+
+  html[data-tema='prueba'] #logout-button::before,
+  html[data-tema='prueba'] .topbar .install-app-button::before {
+    width: 18px;
+    height: 18px;
+    content: '';
+    background: center / contain no-repeat;
+  }
+
+  html[data-tema='prueba'] #logout-button::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpolyline points='16 17 21 12 16 7'/%3E%3Cline x1='21' y1='12' x2='9' y2='12'/%3E%3C/svg%3E");
+  }
+
+  html[data-tema='prueba'] .topbar .install-app-button::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='7 10 12 15 17 10'/%3E%3Cline x1='12' y1='15' x2='12' y2='3'/%3E%3C/svg%3E");
+  }
+
+  html[data-tema='prueba'] .topbar .install-app-button:hover::before {
+    filter: invert(13%) sepia(95%) saturate(6000%) hue-rotate(354deg);
+  }
+
+  html[data-tema='prueba'] .notification-button {
+    min-height: 38px;
+    border-radius: 12px;
+  }
+
+  html[data-tema='prueba'] .view-heading:has(#dashboard-date) {
+    gap: 12px;
+    padding-top: 14px;
+    padding-bottom: 60px;
+    border-radius: 0 0 26px 26px;
+  }
+
+  html[data-tema='prueba'] #dashboard-date {
+    font-size: 1.35rem;
+  }
+
+  html[data-tema='prueba'] .metric-card {
+    border-radius: 16px;
+    padding-left: 16px;
+  }
+
+  html[data-tema='prueba'] #admin-dashboard-view .metric-card::after {
+    top: 12px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background-size: 15px;
+  }
+}

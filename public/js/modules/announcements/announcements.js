@@ -47,7 +47,7 @@ export async function openAnnouncementDialog() {
     const compSelect = query('#announcement-company');
     const roleSelect = query('#announcement-role');
     const dialog = query('#announcement-dialog');
-    
+
     if (compSelect) {
       compSelect.innerHTML = state.companies
         .map((company) => `<option value="${company.id}">${escapeHtml(company.name)}</option>`)
