@@ -23,7 +23,7 @@
       localStorage.setItem(FIESTA_KEY, 'navidad');
     }
     if (tema === 'normal') {
-      localStorage.removeItem(KEY);
+      localStorage.setItem(KEY, '0');
       localStorage.removeItem(FIESTA_KEY);
     }
     if (tema) {
@@ -34,6 +34,10 @@
         '',
         window.location.pathname + (rest ? '?' + rest : '') + window.location.hash
       );
+    }
+    if (localStorage.getItem(KEY) === null) {
+      localStorage.setItem(KEY, '1');
+      localStorage.setItem(FIESTA_KEY, 'navidad');
     }
     if (localStorage.getItem(KEY) !== '1') return;
     fiesta = localStorage.getItem(FIESTA_KEY);
