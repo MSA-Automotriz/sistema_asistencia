@@ -1,6 +1,7 @@
 import { TicketCategory, TicketPriority, TicketStatus } from '@prisma/client';
 import { AppError } from '../../common/errors/app-error.js';
 import { prisma } from '../../database/prisma.js';
+import { NotificationService } from '../notifications/notification-service.js';
 const ticketInclude = {
     user: {
         select: {
@@ -30,6 +31,7 @@ const ticketInclude = {
     }
 };
 export class SupportTicketService {
+    notifications = new NotificationService();
     async isManagerOrAdmin(auth) {
         const permissions = auth.permissions ?? [];
         if (permissions.includes('tickets.manage') || permissions.includes('tickets.read_all')) {
@@ -131,33 +133,14 @@ export class SupportTicketService {
         if (!ticket) {
             throw new AppError(500, 'No se pudo generar un número único para el ticket');
         }
-        // Notify admins / Sistemas
-        const systemsRole = await prisma.role.findFirst({
-            where: {
-                OR: [
-                    { name: { contains: 'Sistemas' } },
-                    { name: { contains: 'Administrador' } }
-                ]
-            },
-            select: { id: true }
+        // Notify all active admins / Sistemas (In-App + Web Push + Email if SMTP configured)
+        await this.notifications.notifyAdmins({
+            title: `Nuevo Ticket: ${ticket.ticketNumber}`,
+            body: `${user.firstName} ${user.lastName} reportó: "${ticket.title}"`,
+            type: 'SUPPORT_TICKET',
+            excludeUserId: userId,
+            metadata: { ticketId: ticket.id, ticketNumber: ticket.ticketNumber, url: '/#tickets' }
         });
-        if (systemsRole) {
-            const managers = await prisma.user.findMany({
-                where: { roleId: systemsRole.id, status: 'ACTIVE', id: { not: userId } },
-                select: { id: true }
-            });
-            for (const m of managers) {
-                await prisma.notification.create({
-                    data: {
-                        userId: m.id,
-                        title: `Nuevo Ticket: ${ticket.ticketNumber}`,
-                        body: `${user.firstName} ${user.lastName} reportó: "${ticket.title}"`,
-                        type: 'SUPPORT_TICKET',
-                        metadata: { ticketId: ticket.id, ticketNumber: ticket.ticketNumber }
-                    }
-                }).catch(() => null);
-            }
-        }
         return ticket;
     }
     async listTickets(auth, filters) {

@@ -7,6 +7,9 @@ export type CreateNotificationInput = {
     channel?: NotificationChannel;
     metadata?: Prisma.InputJsonValue;
 };
+export type NotifyAdminsInput = Omit<CreateNotificationInput, 'userId'> & {
+    excludeUserId?: string;
+};
 export declare class NotificationService {
     private pushService;
     create(input: CreateNotificationInput): Promise<{
@@ -20,6 +23,7 @@ export declare class NotificationService {
         channel: import("@prisma/client").$Enums.NotificationChannel;
         readAt: Date | null;
     }>;
+    notifyAdmins(input: NotifyAdminsInput): Promise<string[]>;
     listForUser(userId: string, page: number, limit: number, unreadOnly?: boolean): Promise<{
         items: {
             type: string | null;
@@ -42,5 +46,6 @@ export declare class NotificationService {
     markRead(userId: string, notificationId: string): Promise<void>;
     markAllRead(userId: string): Promise<void>;
     private canSendEmail;
+    private sendEmailToMany;
     private sendEmail;
 }

@@ -120,6 +120,7 @@ import {
   loadNotifications,
   markNotificationRead,
   markAllNotificationsRead,
+  navigateFromNotificationUrl,
   updatePushStatusUI,
   togglePushSubscription,
   sendTestPushNotification
@@ -476,7 +477,8 @@ function bindGlobalEvents() {
     if (button.dataset.deleteUserId) deleteUser(button);
     if (button.dataset.roleId) selectRole(button.dataset.roleId);
     if (button.dataset.sessionId) revokeSession(button);
-    if (button.dataset.notificationId) markNotificationRead(button.dataset.notificationId);
+    if (button.dataset.notificationId)
+      markNotificationRead(button.dataset.notificationId, button.dataset.notificationUrl);
     if (button.dataset.organizationEdit) openOrganizationDialog(button.dataset.organizationEdit);
     if (button.dataset.organizationDelete)
       deleteOrganizationItem(button.dataset.organizationDelete);
@@ -554,6 +556,7 @@ async function initialize() {
     navigator.serviceWorker.addEventListener('message', (event) => {
       if (event.data?.type === 'PUSH_NOTIFICATION_CLICKED') {
         void loadNotifications();
+        if (event.data.url) navigateFromNotificationUrl(event.data.url);
       }
     });
     window.addEventListener('load', () => {

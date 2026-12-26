@@ -35,7 +35,7 @@
       localStorage.setItem(KEY, '1');
     }
     if (localStorage.getItem(KEY) !== '1') return;
-  } catch (error) {
+  } catch {
     return;
   }
 

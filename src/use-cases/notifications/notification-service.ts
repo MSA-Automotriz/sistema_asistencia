@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { NotificationChannel, type Prisma } from '@prisma/client';
+import { NotificationChannel, UserStatus, type Prisma } from '@prisma/client';
 import { AppError } from '../../common/errors/app-error.js';
 import { env } from '../../config/env.js';
 import { prisma } from '../../database/prisma.js';
@@ -14,6 +14,10 @@ export type CreateNotificationInput = {
   type?: string;
   channel?: NotificationChannel;
   metadata?: Prisma.InputJsonValue;
+};
+
+export type NotifyAdminsInput = Omit<CreateNotificationInput, 'userId'> & {
+  excludeUserId?: string;
 };
 
 export class NotificationService {
@@ -40,6 +44,59 @@ export class NotificationService {
     // Envío en segundo plano: Correo
     if (this.canSendEmail()) void this.sendEmail(input.userId, input.title, input.body);
     return notification;
+  }
+
+  async notifyAdmins(input: NotifyAdminsInput): Promise<string[]> {
+    try {
+      const admins = await prisma.user.findMany({
+        where: {
+          status: UserStatus.ACTIVE,
+          ...(input.excludeUserId ? { id: { not: input.excludeUserId } } : {}),
+          role: {
+            is: {
+              OR: [{ name: { contains: 'Admin' } }, { name: { contains: 'Sistemas' } }]
+            }
+          }
+        },
+        select: { id: true, email: true }
+      });
+
+      if (!admins.length) return [];
+
+      const recipientIds = admins.map((admin) => admin.id);
+      const channel = input.channel ?? NotificationChannel.IN_APP;
+
+      await prisma.notification.createMany({
+        data: recipientIds.map((userId) => ({
+          userId,
+          title: input.title,
+          body: input.body,
+          type: input.type,
+          channel,
+          metadata: input.metadata
+        }))
+      });
+
+      void this.pushService.sendNotificationToMany(recipientIds, {
+        title: input.title,
+        body: input.body,
+        type: input.type,
+        url: (input.metadata as { url?: string } | undefined)?.url || '/'
+      });
+
+      if (this.canSendEmail()) {
+        void this.sendEmailToMany(admins, input.title, input.body);
+      }
+
+      return recipientIds;
+    } catch (error) {
+      logger.warn('No se pudieron enviar las notificaciones a los administradores', {
+        title: input.title,
+        type: input.type,
+        error: error instanceof Error ? error.message : 'Error desconocido'
+      });
+      return [];
+    }
   }
 
   async listForUser(userId: string, page: number, limit: number, unreadOnly = false) {
@@ -74,6 +131,34 @@ export class NotificationService {
 
   private canSendEmail() {
     return Boolean(env.SMTP_HOST && env.SMTP_PORT && env.SMTP_USER && env.SMTP_PASSWORD);
+  }
+
+  private async sendEmailToMany(
+    recipients: { id: string; email: string | null }[],
+    title: string,
+    body: string
+  ) {
+    const emails = recipients.map((r) => r.email).filter((email): email is string => Boolean(email));
+    if (!emails.length) return;
+    try {
+      const transport = nodemailer.createTransport({
+        host: env.SMTP_HOST,
+        port: env.SMTP_PORT,
+        secure: env.SMTP_PORT === 465,
+        auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD }
+      });
+      await transport.sendMail({
+        from: env.SMTP_FROM ?? env.SMTP_USER,
+        bcc: emails,
+        subject: `[MSA Asistencia] ${title}`,
+        text: body
+      });
+    } catch (error) {
+      logger.warn('No se pudieron enviar las notificaciones por correo a los administradores', {
+        recipients: emails.length,
+        error: error instanceof Error ? error.message : 'Error desconocido'
+      });
+    }
   }
 
   private async sendEmail(userId: string, title: string, body: string) {

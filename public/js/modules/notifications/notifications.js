@@ -1,13 +1,57 @@
 import { query, formatDate, escapeHtml } from '../../core/utils.js';
 import { rawRequest, api } from '../../core/api.js';
+import { state } from '../../core/state.js';
 import { showToast } from '../../components/toast.js';
+
+const NOTIFICATION_POLL_INTERVAL_MS = 30_000;
+let notificationPollTimer = null;
+let visibilityHandlerBound = false;
+
+function resolveNotificationView(url) {
+  if (!url || typeof url !== 'string') return null;
+  const match = url.match(/#([a-z0-9_-]+)/i);
+  return match ? match[1] : null;
+}
+
+export function navigateFromNotificationUrl(url) {
+  const targetView = resolveNotificationView(url);
+  if (!targetView || typeof window.setView !== 'function') return;
+  const navBtn = query(`.nav-item[data-view-target="${targetView}"]`);
+  if (navBtn && navBtn.hidden) return;
+  void window.setView(targetView);
+}
+
+export function startNotificationPolling() {
+  stopNotificationPolling();
+  notificationPollTimer = window.setInterval(() => {
+    if (document.visibilityState === 'visible' && state.session?.accessToken) {
+      void loadNotifications();
+    }
+  }, NOTIFICATION_POLL_INTERVAL_MS);
+
+  if (!visibilityHandlerBound) {
+    visibilityHandlerBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.session?.accessToken) {
+        void loadNotifications();
+      }
+    });
+  }
+}
+
+export function stopNotificationPolling() {
+  if (notificationPollTimer !== null) {
+    window.clearInterval(notificationPollTimer);
+    notificationPollTimer = null;
+  }
+}
 
 export function renderNotifications(data) {
   const items = data?.items || [];
   const unread = data?.unread || 0;
   const count = query('#notification-count');
   const list = query('#notification-list');
-  
+
   if (count) {
     count.textContent = unread;
     count.hidden = !unread;
@@ -15,28 +59,35 @@ export function renderNotifications(data) {
   if (list) {
     list.innerHTML = items.length
       ? items
-        .map(
-          (item) =>
-            `<button class="notification-entry ${item.readAt ? '' : 'unread'}" data-notification-id="${item.id}" type="button"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.body)} · ${formatDate(item.createdAt, { dateStyle: 'short', timeStyle: 'short' })}</small></button>`
-        )
+        .map((item) => {
+          const url = item.metadata && typeof item.metadata.url === 'string' ? item.metadata.url : '';
+          const urlAttr = url ? ` data-notification-url="${escapeHtml(url)}"` : '';
+          return `<button class="notification-entry ${item.readAt ? '' : 'unread'}" data-notification-id="${item.id}"${urlAttr} type="button"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.body)} · ${formatDate(item.createdAt, { dateStyle: 'short', timeStyle: 'short' })}</small></button>`;
+        })
         .join('')
       : '<p class="empty-state">No hay notificaciones recientes.</p>';
   }
 }
 
 export async function loadNotifications() {
+  if (!state.session?.accessToken) return;
   try {
-    renderNotifications(await api('/me/notifications?limit=10'));
+    renderNotifications(await api('/me/notifications?limit=20'));
   } catch {
     const count = query('#notification-count');
     if (count) count.hidden = true;
   }
 }
 
-export async function markNotificationRead(notificationId) {
+export async function markNotificationRead(notificationId, targetUrl = '') {
   try {
     await api(`/me/notifications/${notificationId}/read`, { method: 'PATCH' });
-    loadNotifications();
+    void loadNotifications();
+    if (targetUrl) {
+      const menu = query('#notification-menu');
+      if (menu) menu.hidden = true;
+      navigateFromNotificationUrl(targetUrl);
+    }
   } catch (error) {
     showToast(error.message, 'error');
   }

@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { AttendanceType } from '@prisma/client';
+import { AttendanceStatus, AttendanceType } from '@prisma/client';
 import { RegisterAttendance } from '../use-cases/attendance/register-attendance.js';
 import { AttendanceOperationsService } from '../use-cases/attendance/attendance-operations-service.js';
 import { NotificationService } from '../use-cases/notifications/notification-service.js';
+import { prisma } from '../database/prisma.js';
 import { authorize } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { ok } from '../common/http/response.js';
@@ -68,16 +69,102 @@ const calendarQuerySchema = z
 })
     .strict();
 export const attendanceRouter = Router();
-attendanceRouter.post('/attendance/check', validate(attendanceSchema), async (request, response) => {
-    const data = await attendance.execute(request.auth.sub, request.body, meta(request));
-    if (data.status === 'LATE') {
+const attendanceTypeLabels = {
+    CHECK_IN: 'Entrada',
+    BREAK_OUT: 'Salida a refrigerio',
+    BREAK_IN: 'Retorno de refrigerio',
+    CHECK_OUT: 'Salida'
+};
+const formatAttendanceTime = (date, timeZone = 'America/Lima') => {
+    try {
+        return new Intl.DateTimeFormat('es-PE', {
+            timeZone,
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        }).format(date);
+    }
+    catch {
+        return date.toISOString().slice(11, 16);
+    }
+};
+const dispatchAttendanceNotifications = async (userId, record, isOffline = false) => {
+    const typeLabel = attendanceTypeLabels[record.type] || 'Asistencia';
+    const offlineSuffix = isOffline ? ' (sincronización offline)' : '';
+    if (record.status === AttendanceStatus.LATE) {
         await notifications.create({
-            userId: request.auth.sub,
-            title: 'Entrada registrada con tardanza',
-            body: 'Su entrada fue registrada fuera de la tolerancia del horario asignado.',
-            type: 'LATE_ATTENDANCE'
+            userId,
+            title: `${typeLabel} registrada con tardanza`,
+            body: `Su marcación fue registrada fuera de la tolerancia del horario asignado${offlineSuffix}.`,
+            type: 'LATE_ATTENDANCE',
+            metadata: { attendanceId: record.id, attendanceType: record.type, url: '/#attendance' }
         });
     }
+    else {
+        await notifications.create({
+            userId,
+            title: `${typeLabel} registrada`,
+            body: `Su ${typeLabel.toLowerCase()} fue registrada correctamente${offlineSuffix}.`,
+            type: 'ATTENDANCE_RECORDED',
+            metadata: { attendanceId: record.id, attendanceType: record.type, url: '/#attendance' }
+        });
+    }
+    const [employee, site] = await Promise.all([
+        prisma.employee.findUnique({
+            where: { id: record.employeeId },
+            select: {
+                employeeCode: true,
+                user: { select: { firstName: true, lastName: true } },
+                company: { select: { timeZone: true } }
+            }
+        }),
+        prisma.site.findUnique({
+            where: { id: record.siteId },
+            select: { name: true }
+        })
+    ]);
+    const fullName = employee
+        ? `${employee.user.firstName} ${employee.user.lastName}`.trim()
+        : 'Un empleado';
+    const code = employee?.employeeCode ? ` (${employee.employeeCode})` : '';
+    const timeStr = formatAttendanceTime(record.recordedAt, employee?.company?.timeZone || 'America/Lima');
+    const siteName = site?.name ? ` en ${site.name}` : '';
+    let statusNote = '';
+    let adminTitle = `Nueva marcación: ${typeLabel}`;
+    if (record.status === AttendanceStatus.LATE) {
+        statusNote =
+            record.excessMinutes && record.excessMinutes > 0
+                ? ` — Tardanza (${record.excessMinutes} min)`
+                : ' — Tardanza';
+        adminTitle = `Marcación con tardanza: ${typeLabel}`;
+    }
+    else if (record.status === AttendanceStatus.EARLY_DEPARTURE) {
+        statusNote = ' — Salida anticipada';
+        adminTitle = `Salida anticipada: ${typeLabel}`;
+    }
+    else if (record.status === AttendanceStatus.OUTSIDE_GEOFENCE) {
+        statusNote = ' — Fuera de geocerca';
+        adminTitle = `Marcación fuera de geocerca: ${typeLabel}`;
+    }
+    await notifications.notifyAdmins({
+        title: adminTitle,
+        body: `${fullName}${code} registró ${typeLabel.toLowerCase()} a las ${timeStr}${siteName}${statusNote}${offlineSuffix}.`,
+        type: record.status === AttendanceStatus.LATE ? 'ADMIN_LATE_ATTENDANCE' : 'ADMIN_ATTENDANCE',
+        excludeUserId: userId,
+        metadata: {
+            attendanceId: record.id,
+            employeeId: record.employeeId,
+            siteId: record.siteId,
+            attendanceType: record.type,
+            status: record.status,
+            offline: isOffline,
+            url: '/#history'
+        }
+    });
+};
+attendanceRouter.post('/attendance/check', validate(attendanceSchema), async (request, response) => {
+    const data = await attendance.execute(request.auth.sub, request.body, meta(request));
+    await dispatchAttendanceNotifications(request.auth.sub, data, false);
     auditEvent(request, 'CREATE', 'Attendance', data.id);
     return ok(response, 'Asistencia registrada correctamente', data, 201);
 });
@@ -107,6 +194,7 @@ attendanceRouter.post('/attendance/offline-permit', async (request, response) =>
 });
 attendanceRouter.post('/attendance/offline-sync', validate(offlineAttendanceSchema), async (request, response) => {
     const record = await attendanceOperations.synchronizeOfflineAttendance(request.auth.sub, request.body, meta(request));
+    await dispatchAttendanceNotifications(request.auth.sub, record, true);
     auditEvent(request, 'SYNC', 'Attendance', record.id);
     return ok(response, 'Asistencia offline sincronizada correctamente', record, 201);
 });

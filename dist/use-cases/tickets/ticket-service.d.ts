@@ -28,6 +28,7 @@ type AuthContext = {
     role?: string;
 };
 export declare class SupportTicketService {
+    private readonly notifications;
     private isManagerOrAdmin;
     createTicket(userId: string, input: CreateTicketInput): Promise<{
         user: {

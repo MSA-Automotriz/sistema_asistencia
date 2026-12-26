@@ -79,6 +79,28 @@ const requestListQuerySchema = z
 
 export const requestsRouter = Router();
 
+const formatRequestDate = (value: Date) =>
+  new Intl.DateTimeFormat('es-PE', {
+    timeZone: 'UTC',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).format(value);
+
+const formatEmployeeLabel = (employee: {
+  employeeCode?: string | null;
+  user: { firstName: string; lastName: string };
+}) => {
+  const name = `${employee.user.firstName} ${employee.user.lastName}`.trim();
+  return employee.employeeCode ? `${name} (${employee.employeeCode})` : name;
+};
+
+const summarizeReason = (reason?: string | null) => {
+  const cleaned = reason?.trim();
+  if (!cleaned) return '';
+  return cleaned.length > 140 ? `${cleaned.slice(0, 137)}...` : cleaned;
+};
+
 // Subida de sustentos (PDF o Foto)
 requestsRouter.post(
   '/requests/upload',
@@ -96,13 +118,27 @@ requestsRouter.post(
 requestsRouter.post(
   '/requests/work-permissions',
   validate(workPermissionSchema),
-  async (request, response) =>
-    ok(
-      response,
-      'Solicitud de permiso enviada correctamente',
-      await requests.createWorkPermission(request.auth!.sub, request.body),
-      201
-    )
+  async (request, response) => {
+    const created = await requests.createWorkPermission(request.auth!.sub, request.body);
+    const employeeLabel = formatEmployeeLabel(created.employee);
+    const start = formatRequestDate(created.startDate);
+    const end = formatRequestDate(created.endDate);
+    const reasonText = summarizeReason(created.reason);
+    await notifications.notifyAdmins({
+      title: 'Nueva solicitud de permiso laboral',
+      body: `${employeeLabel} solicitó permiso laboral del ${start} al ${end}.${reasonText ? ` Motivo: ${reasonText}` : ''}`,
+      type: 'WORK_PERMISSION_REQUEST',
+      excludeUserId: request.auth!.sub,
+      metadata: {
+        requestId: created.id,
+        requestType: 'work-permission',
+        employeeId: created.employeeId,
+        url: '/#requests'
+      }
+    });
+    auditEvent(request, 'CREATE', 'WorkPermission', created.id);
+    return ok(response, 'Solicitud de permiso enviada correctamente', created, 201);
+  }
 );
 
 requestsRouter.get('/requests/work-permissions', async (request, response) =>
@@ -144,29 +180,49 @@ requestsRouter.patch(
   '/work-permissions/:id/review',
   authorize('work-permissions.update'),
   validate(reviewRequestSchema),
-  async (request, response) =>
-    ok(
-      response,
-      'Solicitud de permiso revisada correctamente',
-      await requests.reviewWorkPermission(
-        String(request.params.id),
-        request.body.status,
-        request.auth!.sub
-      )
-    )
+  async (request, response) => {
+    const reviewed = await requests.reviewWorkPermission(
+      String(request.params.id),
+      request.body.status,
+      request.auth!.sub
+    );
+    await notifications.create({
+      userId: reviewed.employee.user.id,
+      title: 'Solicitud de permiso laboral revisada',
+      body: `Su solicitud de permiso fue ${request.body.status === 'APPROVED' ? 'aprobada' : 'rechazada'}.`,
+      type: 'WORK_PERMISSION_REVIEW',
+      metadata: { requestId: reviewed.id, requestType: 'work-permission', url: '/#requests' }
+    });
+    auditEvent(request, 'REVIEW', 'WorkPermission', reviewed.id);
+    return ok(response, 'Solicitud de permiso revisada correctamente', reviewed);
+  }
 );
 
 // Horas extra
 requestsRouter.post(
   '/requests/overtime',
   validate(overtimeRequestSchema),
-  async (request, response) =>
-    ok(
-      response,
-      'Solicitud de horas extra enviada correctamente',
-      await requests.createOvertimeRequest(request.auth!.sub, request.body),
-      201
-    )
+  async (request, response) => {
+    const created = await requests.createOvertimeRequest(request.auth!.sub, request.body);
+    const employeeLabel = formatEmployeeLabel(created.employee);
+    const dateLabel = formatRequestDate(created.date);
+    const hours = Number((created.requestedMinutes / 60).toFixed(2));
+    const reasonText = summarizeReason(created.reason);
+    await notifications.notifyAdmins({
+      title: 'Nueva solicitud de horas extra',
+      body: `${employeeLabel} solicitó ${created.requestedMinutes} min (${hours} h) de horas extra para el ${dateLabel}.${reasonText ? ` Motivo: ${reasonText}` : ''}`,
+      type: 'OVERTIME_REQUEST',
+      excludeUserId: request.auth!.sub,
+      metadata: {
+        requestId: created.id,
+        requestType: 'overtime',
+        employeeId: created.employeeId,
+        url: '/#requests'
+      }
+    });
+    auditEvent(request, 'CREATE', 'OvertimeRequest', created.id);
+    return ok(response, 'Solicitud de horas extra enviada correctamente', created, 201);
+  }
 );
 
 requestsRouter.get('/requests/overtime', async (request, response) =>
@@ -208,16 +264,22 @@ requestsRouter.patch(
   '/overtime-requests/:id/review',
   authorize('overtime-requests.update'),
   validate(reviewRequestSchema),
-  async (request, response) =>
-    ok(
-      response,
-      'Solicitud de horas extra revisada correctamente',
-      await requests.reviewOvertimeRequest(
-        String(request.params.id),
-        request.body.status,
-        request.auth!.sub
-      )
-    )
+  async (request, response) => {
+    const reviewed = await requests.reviewOvertimeRequest(
+      String(request.params.id),
+      request.body.status,
+      request.auth!.sub
+    );
+    await notifications.create({
+      userId: reviewed.employee.user.id,
+      title: 'Solicitud de horas extra revisada',
+      body: `Su solicitud de horas extra fue ${request.body.status === 'APPROVED' ? 'aprobada' : 'rechazada'}.`,
+      type: 'OVERTIME_REVIEW',
+      metadata: { requestId: reviewed.id, requestType: 'overtime', url: '/#requests' }
+    });
+    auditEvent(request, 'REVIEW', 'OvertimeRequest', reviewed.id);
+    return ok(response, 'Solicitud de horas extra revisada correctamente', reviewed);
+  }
 );
 
 // Administración de solicitudes
@@ -279,6 +341,22 @@ requestsRouter.post(
   validate(leavePeriodSchema),
   async (request, response) => {
     const vacation = await leaves.createVacation(request.auth!.sub, request.body);
+    const employeeLabel = formatEmployeeLabel(vacation.employee);
+    const start = formatRequestDate(vacation.startDate);
+    const end = formatRequestDate(vacation.endDate);
+    const reasonText = summarizeReason(vacation.reason);
+    await notifications.notifyAdmins({
+      title: 'Nueva solicitud de vacaciones',
+      body: `${employeeLabel} solicitó vacaciones del ${start} al ${end}.${reasonText ? ` Motivo: ${reasonText}` : ''}`,
+      type: 'VACATION_REQUEST',
+      excludeUserId: request.auth!.sub,
+      metadata: {
+        requestId: vacation.id,
+        requestType: 'vacation',
+        employeeId: vacation.employeeId,
+        url: '/#requests'
+      }
+    });
     auditEvent(request, 'CREATE', 'Vacation', vacation.id);
     return ok(response, 'Solicitud de vacaciones enviada correctamente', vacation, 201);
   }
@@ -331,7 +409,8 @@ requestsRouter.patch(
       userId: vacation.employee.user.id,
       title: 'Solicitud de vacaciones revisada',
       body: `Su solicitud fue ${request.body.status === 'APPROVED' ? 'aprobada' : 'rechazada'}.`,
-      type: 'VACATION_REVIEW'
+      type: 'VACATION_REVIEW',
+      metadata: { requestId: vacation.id, requestType: 'vacation', url: '/#requests' }
     });
     auditEvent(request, 'REVIEW', 'Vacation', vacation.id);
     return ok(response, 'Solicitud de vacaciones revisada correctamente', vacation);
@@ -341,6 +420,22 @@ requestsRouter.patch(
 // Licencias
 requestsRouter.post('/requests/licenses', validate(licenseSchema), async (request, response) => {
   const license = await leaves.createLicense(request.auth!.sub, request.body);
+  const employeeLabel = formatEmployeeLabel(license.employee);
+  const start = formatRequestDate(license.startDate);
+  const end = formatRequestDate(license.endDate);
+  const reasonText = summarizeReason(license.reason);
+  await notifications.notifyAdmins({
+    title: 'Nueva solicitud de licencia',
+    body: `${employeeLabel} solicitó licencia (${license.type}) del ${start} al ${end}.${reasonText ? ` Motivo: ${reasonText}` : ''}`,
+    type: 'LICENSE_REQUEST',
+    excludeUserId: request.auth!.sub,
+    metadata: {
+      requestId: license.id,
+      requestType: 'license',
+      employeeId: license.employeeId,
+      url: '/#requests'
+    }
+  });
   auditEvent(request, 'CREATE', 'License', license.id);
   return ok(response, 'Solicitud de licencia enviada correctamente', license, 201);
 });
@@ -392,7 +487,8 @@ requestsRouter.patch(
       userId: license.employee.user.id,
       title: 'Solicitud de licencia revisada',
       body: `Su solicitud fue ${request.body.status === 'APPROVED' ? 'aprobada' : 'rechazada'}.`,
-      type: 'LICENSE_REVIEW'
+      type: 'LICENSE_REVIEW',
+      metadata: { requestId: license.id, requestType: 'license', url: '/#requests' }
     });
     auditEvent(request, 'REVIEW', 'License', license.id);
     return ok(response, 'Solicitud de licencia revisada correctamente', license);

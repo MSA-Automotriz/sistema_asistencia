@@ -5,7 +5,11 @@ import { rawRequest } from './api.js';
 import { showToast, clearMessage } from '../components/toast.js';
 import { renderSidebarNavigation, setView } from './router.js';
 import { loadModals, preloadAllViews } from './view-loader.js';
-import { loadNotifications } from '../modules/notifications/notifications.js';
+import {
+  loadNotifications,
+  startNotificationPolling,
+  stopNotificationPolling
+} from '../modules/notifications/notifications.js';
 import { registerKnownDevice } from '../modules/attendance/attendance.js';
 import { synchronizeOfflineQueue } from '../modules/attendance/offline-sync.js';
 
@@ -65,12 +69,14 @@ export async function showApp() {
 
   void loadModals();
   void loadNotifications();
+  startNotificationPolling();
   void registerKnownDevice();
   void synchronizeOfflineQueue();
   void preloadAllViews();
 }
 
 export function showLogin() {
+  stopNotificationPolling();
   const appShell = query('#app-shell');
   const authScreen = query('#auth-screen');
   const loginCard = query('#login-card');
