@@ -20,6 +20,7 @@ import { loadModals } from './core/view-loader.js';
 import { showToast } from './components/toast.js';
 import { updateClock } from './components/clock.js';
 import { initTheme, toggleTheme } from './components/theme.js';
+import { initSoundUnlock } from './components/sound.js';
 
 // Módulos funcionales
 import {
@@ -123,7 +124,10 @@ import {
   navigateFromNotificationUrl,
   updatePushStatusUI,
   togglePushSubscription,
-  sendTestPushNotification
+  sendTestPushNotification,
+  updateSoundStatusUI,
+  handleToggleNotificationSound,
+  handleTestNotificationSound
 } from './modules/notifications/notifications.js';
 import {
   loadTickets,
@@ -375,10 +379,15 @@ function bindGlobalEvents() {
         if (!menu.hidden) {
           loadNotifications();
           void updatePushStatusUI();
+          updateSoundStatusUI();
         }
       }
     } else if (id === 'mark-notifications-read') {
       markAllNotificationsRead();
+    } else if (id === 'sound-toggle-btn') {
+      handleToggleNotificationSound();
+    } else if (id === 'sound-test-btn') {
+      handleTestNotificationSound();
     } else if (id === 'push-toggle-btn' || id === 'profile-push-toggle') {
       togglePushSubscription();
     } else if (id === 'profile-push-test') {
@@ -541,11 +550,13 @@ function bindGlobalEvents() {
 
 async function initialize() {
   initTheme();
+  initSoundUnlock();
   setupLogoFallbacks();
   setupAppInstallation();
   updateClock();
   window.setInterval(updateClock, 1000);
   bindGlobalEvents();
+  updateSoundStatusUI();
 
   // Escucha directa en el formulario de login y recuperación
   query('#login-form')?.addEventListener('submit', login);
@@ -555,8 +566,10 @@ async function initialize() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', (event) => {
       if (event.data?.type === 'PUSH_NOTIFICATION_CLICKED') {
-        void loadNotifications();
+        void loadNotifications({ silent: true });
         if (event.data.url) navigateFromNotificationUrl(event.data.url);
+      } else if (event.data?.type === 'PUSH_NOTIFICATION_RECEIVED') {
+        void loadNotifications();
       }
     });
     window.addEventListener('load', () => {

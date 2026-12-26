@@ -2,10 +2,55 @@ import { query, formatDate, escapeHtml } from '../../core/utils.js';
 import { rawRequest, api } from '../../core/api.js';
 import { state } from '../../core/state.js';
 import { showToast } from '../../components/toast.js';
+import {
+  isNotificationSoundEnabled,
+  playNotificationSound,
+  toggleNotificationSound
+} from '../../components/sound.js';
 
 const NOTIFICATION_POLL_INTERVAL_MS = 30_000;
 let notificationPollTimer = null;
 let visibilityHandlerBound = false;
+let notificationsBaselineLoaded = false;
+const seenNotificationIds = new Set();
+
+function isAlertNotificationType(type) {
+  return (
+    type === 'ADMIN_LATE_ATTENDANCE' ||
+    type === 'LATE_ATTENDANCE' ||
+    type === 'SUPPORT_TICKET'
+  );
+}
+
+export function updateSoundStatusUI() {
+  const enabled = isNotificationSoundEnabled();
+  const dot = query('#sound-status-dot');
+  const label = query('#sound-status-label');
+  const toggleBtn = query('#sound-toggle-btn');
+
+  if (dot) dot.className = enabled ? 'push-status-dot active' : 'push-status-dot';
+  if (label) {
+    label.textContent = enabled ? 'Audio corporativo: Activo' : 'Audio corporativo: Silenciado';
+  }
+  if (toggleBtn) {
+    toggleBtn.textContent = enabled ? 'Silenciar' : 'Activar';
+  }
+}
+
+export function handleToggleNotificationSound() {
+  const enabled = toggleNotificationSound();
+  updateSoundStatusUI();
+  if (enabled) {
+    void playNotificationSound('default');
+    showToast('Audio corporativo de notificaciones activado');
+  } else {
+    showToast('Audio corporativo silenciado');
+  }
+}
+
+export function handleTestNotificationSound() {
+  void playNotificationSound('default', { force: true });
+}
 
 function resolveNotificationView(url) {
   if (!url || typeof url !== 'string') return null;
@@ -44,13 +89,32 @@ export function stopNotificationPolling() {
     window.clearInterval(notificationPollTimer);
     notificationPollTimer = null;
   }
+  notificationsBaselineLoaded = false;
+  seenNotificationIds.clear();
 }
 
-export function renderNotifications(data) {
+export function renderNotifications(data, options = {}) {
   const items = data?.items || [];
   const unread = data?.unread || 0;
   const count = query('#notification-count');
   const list = query('#notification-list');
+
+  if (!notificationsBaselineLoaded) {
+    items.forEach((item) => seenNotificationIds.add(item.id));
+    notificationsBaselineLoaded = true;
+  } else {
+    const newUnread = items.filter((item) => !item.readAt && !seenNotificationIds.has(item.id));
+    items.forEach((item) => seenNotificationIds.add(item.id));
+    if (newUnread.length > 0 && !options.silent) {
+      const hasAlert = newUnread.some((item) => isAlertNotificationType(item.type));
+      void playNotificationSound(hasAlert ? 'alert' : 'default');
+      const latest = newUnread[0];
+      const menu = query('#notification-menu');
+      if (latest && (!menu || menu.hidden)) {
+        showToast(`${latest.title}: ${latest.body}`);
+      }
+    }
+  }
 
   if (count) {
     count.textContent = unread;
@@ -69,10 +133,10 @@ export function renderNotifications(data) {
   }
 }
 
-export async function loadNotifications() {
+export async function loadNotifications(options = {}) {
   if (!state.session?.accessToken) return;
   try {
-    renderNotifications(await api('/me/notifications?limit=20'));
+    renderNotifications(await api('/me/notifications?limit=20'), options);
   } catch {
     const count = query('#notification-count');
     if (count) count.hidden = true;

@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'msa-asistencia-';
-const CACHE_NAME = `${CACHE_PREFIX}v33`;
+const CACHE_NAME = `${CACHE_PREFIX}v34`;
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -62,6 +62,7 @@ const APP_SHELL = [
   '/js/components/toast.js',
   '/js/components/clock.js',
   '/js/components/theme.js',
+  '/js/components/sound.js',
   '/js/modules/attendance/attendance.js',
   '/js/modules/attendance/geofence.js',
   '/js/modules/attendance/offline-sync.js',
@@ -213,7 +214,21 @@ self.addEventListener('push', (event) => {
     ]
   };
 
-  event.waitUntil(self.registration.showNotification(data.title, options));
+  event.waitUntil(
+    Promise.all([
+      self.registration.showNotification(data.title, options),
+      self.clients
+        .matchAll({ type: 'window', includeUncontrolled: true })
+        .then((clientList) => {
+          for (const client of clientList) {
+            client.postMessage({
+              type: 'PUSH_NOTIFICATION_RECEIVED',
+              data
+            });
+          }
+        })
+    ])
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {
