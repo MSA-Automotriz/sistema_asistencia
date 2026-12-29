@@ -10,7 +10,32 @@
           <!-- TARJETA HERO SUPERIOR -->
           <section class="data-panel profile-hero-card">
             <div class="profile-hero-content">
-              <div class="profile-avatar-large" id="profile-avatar-badge">MS</div>
+              <div class="profile-avatar-uploader">
+                <button
+                  id="profile-avatar-trigger"
+                  class="profile-avatar-large profile-avatar-button"
+                  type="button"
+                  title="Cambiar foto de perfil"
+                  aria-label="Cambiar foto de perfil"
+                >
+                  <span id="profile-avatar-badge" class="profile-avatar-content">MS</span>
+                  <span class="profile-avatar-camera" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                      <circle cx="12" cy="13" r="4" />
+                    </svg>
+                  </span>
+                </button>
+                <input
+                  id="profile-photo-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  hidden
+                />
+                <button id="profile-photo-remove" class="profile-avatar-remove" type="button" hidden>
+                  Quitar foto
+                </button>
+              </div>
               <div class="profile-hero-info">
                 <div class="profile-hero-title-row">
                   <h3 id="profile-hero-name">Cargando...</h3>
@@ -48,8 +73,8 @@
                   </div>
                   <small class="field-help-text">El nombre y apellido son administrados por la empresa. Si requiere
                     modificaciones, contacte a RRHH.</small>
-                  <label>URL de Foto de Perfil<input id="profile-photo-url" name="profilePhotoUrl" type="url"
-                      placeholder="https://..." /></label>
+                  <label>URL de Foto de Perfil (opcional)<input id="profile-photo-url" name="profilePhotoUrl" type="text"
+                      placeholder="https://... o sube una foto tocando tu avatar" /></label>
                   <button class="primary-button align-start" type="submit">
                     Guardar foto de perfil
                   </button>

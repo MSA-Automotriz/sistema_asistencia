@@ -2,7 +2,7 @@ import { state } from '../../core/state.js';
 import { query, fullName, formatDate, escapeHtml } from '../../core/utils.js';
 import { api } from '../../core/api.js';
 import { showToast } from '../../components/toast.js';
-import { signOut } from '../../core/auth.js';
+import { signOut, renderAvatarElement, updateAccount } from '../../core/auth.js';
 import { requestStatusClass } from '../requests/requests.js';
 import { updatePushStatusUI } from '../notifications/notifications.js';
 
@@ -27,7 +27,10 @@ export async function loadProfile() {
     const initials =
       `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() || 'MS';
 
-    if (query('#profile-avatar-badge')) query('#profile-avatar-badge').textContent = initials;
+    renderAvatarElement(query('#profile-avatar-badge'), profile.profilePhotoUrl, initials);
+    const removePhotoBtn = query('#profile-photo-remove');
+    if (removePhotoBtn) removePhotoBtn.hidden = !profile.profilePhotoUrl;
+    updateAccount();
     if (query('#profile-hero-name')) query('#profile-hero-name').textContent = fullName(user);
     if (query('#profile-hero-email')) query('#profile-hero-email').textContent = user.email || '-';
     if (query('#profile-hero-role'))
@@ -86,6 +89,73 @@ export async function loadProfile() {
   } catch (error) {
     state.profile = null;
     showToast(error.message, 'error');
+  }
+}
+
+export function triggerProfilePhotoPicker() {
+  const input = query('#profile-photo-input');
+  if (input) input.click();
+}
+
+export async function uploadProfilePhoto(file) {
+  if (!file) return;
+  const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+  if (!allowedTypes.includes(file.type)) {
+    showToast('Solo se permiten imágenes JPG, PNG, WEBP o GIF', 'error');
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('La imagen no debe superar los 5 MB', 'error');
+    return;
+  }
+
+  const trigger = query('#profile-avatar-trigger');
+  if (trigger) trigger.disabled = true;
+
+  try {
+    const formData = new FormData();
+    formData.append('photo', file);
+    const updated = await api('/me/profile/photo', {
+      method: 'POST',
+      body: formData
+    });
+    state.profile = updated;
+    const user = updated.user || state.session?.user || {};
+    const initials =
+      `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() || 'MS';
+    renderAvatarElement(query('#profile-avatar-badge'), updated.profilePhotoUrl, initials);
+    if (query('#profile-photo-url')) query('#profile-photo-url').value = updated.profilePhotoUrl || '';
+    const removePhotoBtn = query('#profile-photo-remove');
+    if (removePhotoBtn) removePhotoBtn.hidden = !updated.profilePhotoUrl;
+    updateAccount();
+    showToast('Foto de perfil actualizada correctamente');
+  } catch (error) {
+    showToast(error.message, 'error');
+  } finally {
+    if (trigger) trigger.disabled = false;
+    const input = query('#profile-photo-input');
+    if (input) input.value = '';
+  }
+}
+
+export async function removeProfilePhoto() {
+  const removeBtn = query('#profile-photo-remove');
+  if (removeBtn) removeBtn.disabled = true;
+  try {
+    const updated = await api('/me/profile/photo', { method: 'DELETE' });
+    state.profile = updated;
+    const user = updated.user || state.session?.user || {};
+    const initials =
+      `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() || 'MS';
+    renderAvatarElement(query('#profile-avatar-badge'), null, initials);
+    if (query('#profile-photo-url')) query('#profile-photo-url').value = '';
+    if (removeBtn) removeBtn.hidden = true;
+    updateAccount();
+    showToast('Foto de perfil eliminada');
+  } catch (error) {
+    showToast(error.message, 'error');
+  } finally {
+    if (removeBtn) removeBtn.disabled = false;
   }
 }
 

@@ -1,7 +1,7 @@
 import { sessionKey } from './constants.js';
 import { state } from './state.js';
 import { query, queryAll, fullName, escapeHtml } from './utils.js';
-import { rawRequest } from './api.js';
+import { rawRequest, api } from './api.js';
 import { showToast, clearMessage } from '../components/toast.js';
 import { renderSidebarNavigation, setView } from './router.js';
 import { loadModals, preloadAllViews } from './view-loader.js';
@@ -41,17 +41,43 @@ export function clearSession() {
   state.storage = null;
 }
 
+export function renderAvatarElement(element, photoUrl, initials) {
+  if (!element) return;
+  const fallback = initials || 'MS';
+  if (photoUrl) {
+    const img = document.createElement('img');
+    img.src = photoUrl;
+    img.alt = 'Foto de perfil';
+    img.onerror = () => {
+      element.textContent = fallback;
+    };
+    element.replaceChildren(img);
+  } else {
+    element.textContent = fallback;
+  }
+}
+
 export function updateAccount() {
   const user = state.session?.user;
   if (!user) return;
-  const initials = `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase();
+  const initials = `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() || 'MS';
   const nameEl = query('#account-name');
   const roleEl = query('#account-role');
   const initialsEl = query('#account-initials');
   if (nameEl) nameEl.textContent = fullName(user);
   if (roleEl) roleEl.textContent = user.role || 'Usuario';
-  if (initialsEl) initialsEl.textContent = initials || 'MS';
+  renderAvatarElement(initialsEl, state.profile?.profilePhotoUrl || null, initials);
   renderSidebarNavigation();
+}
+
+async function hydrateAccountAvatar() {
+  try {
+    const profile = await api('/me/profile');
+    state.profile = profile;
+    updateAccount();
+  } catch {
+    // Non-blocking background avatar sync
+  }
 }
 
 export async function showApp() {
@@ -67,6 +93,7 @@ export async function showApp() {
     console.error('Error loading dashboard view:', error);
   }
 
+  void hydrateAccountAvatar();
   void loadModals();
   void loadNotifications();
   startNotificationPolling();

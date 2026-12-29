@@ -125,7 +125,7 @@
 
 .toast {
   position: fixed;
-  z-index: 10;
+  z-index: 110;
   right: 20px;
   bottom: 20px;
   max-width: min(400px, calc(100vw - 40px));
@@ -252,6 +252,16 @@
   color: var(--ink-soft);
   line-height: 1.4;
   margin: 0;
+}
+
+@media (max-width: 900px) {
+  .toast {
+    left: 14px;
+    right: 14px;
+    bottom: calc(var(--bottom-nav-height) + 14px + env(safe-area-inset-bottom));
+    max-width: none;
+    border-radius: var(--radius-md);
+  }
 }
 
 @media (max-width: 768px) {

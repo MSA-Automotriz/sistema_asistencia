@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'msa-asistencia-';
-const CACHE_NAME = `${CACHE_PREFIX}v34`;
+const CACHE_NAME = `${CACHE_PREFIX}v41`;
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -25,6 +25,8 @@ const APP_SHELL = [
   '/css/views/audit.css',
   '/css/views/calendar.css',
   '/css/views/tickets.css',
+  '/css/themes/tema-prueba.css',
+  '/css/themes/tema-anio-nuevo.css',
   '/views/dashboard/dashboard.html',
   '/views/attendance/attendance.html',
   '/views/history/history.html',
@@ -52,6 +54,7 @@ const APP_SHELL = [
   '/views/modals/ticket-dialog.html',
   '/views/modals/resolve-ticket-dialog.html',
   '/js/app.js',
+  '/js/tema-prueba.js',
   '/js/core/constants.js',
   '/js/core/state.js',
   '/js/core/utils.js',
@@ -96,6 +99,7 @@ const NETWORK_FIRST_PATHS = new Set([
   '/index.html',
   '/app.css',
   '/js/app.js',
+  '/js/tema-prueba.js',
   '/manifest.webmanifest'
 ]);
 

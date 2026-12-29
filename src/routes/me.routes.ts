@@ -1,3 +1,5 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { Router } from 'express';
 import { z } from 'zod';
 import { AttendanceType } from '@prisma/client';
@@ -5,8 +7,19 @@ import { EmployeeSelfService } from '../use-cases/employees/employee-self-servic
 import { NotificationService } from '../use-cases/notifications/notification-service.js';
 import { AnnouncementService } from '../use-cases/announcements/announcement-service.js';
 import { validate } from '../middleware/validate.js';
+import { profilePhotoUpload } from '../middleware/file-upload.js';
+import { AppError } from '../common/errors/app-error.js';
 import { ok } from '../common/http/response.js';
 import { auditEvent } from './helpers.js';
+
+const avatarsDir = path.resolve(process.cwd(), 'public', 'uploads', 'avatars');
+
+async function removeLocalAvatarIfExists(photoUrl?: string | null) {
+  if (!photoUrl || !photoUrl.startsWith('/uploads/avatars/')) return;
+  const filename = path.basename(photoUrl);
+  if (!filename || filename !== photoUrl.slice('/uploads/avatars/'.length)) return;
+  await fs.unlink(path.join(avatarsDir, filename)).catch(() => {});
+}
 
 const selfService = new EmployeeSelfService();
 const notifications = new NotificationService();
@@ -17,7 +30,16 @@ const profileSchema = z.object({
     .object({
       firstName: z.string().trim().min(1).max(100).optional(),
       lastName: z.string().trim().min(1).max(100).optional(),
-      profilePhotoUrl: z.string().url().max(500).nullable().optional()
+      profilePhotoUrl: z
+        .string()
+        .trim()
+        .max(500)
+        .refine(
+          (value) => value.startsWith('/uploads/avatars/') || /^https?:\/\/.+/i.test(value),
+          'Debe ser una URL válida o una foto subida'
+        )
+        .nullable()
+        .optional()
     })
     .strict()
     .refine(
@@ -56,6 +78,41 @@ meRouter.patch('/me/profile', validate(profileSchema), async (request, response)
   const profile = await selfService.updateProfile(request.auth!.sub, request.body);
   auditEvent(request, 'UPDATE', 'OwnProfile', profile.id);
   return ok(response, 'Perfil actualizado correctamente', profile);
+});
+
+meRouter.post(
+  '/me/profile/photo',
+  profilePhotoUpload.single('photo'),
+  async (request, response) => {
+    if (!request.file) {
+      throw new AppError(400, 'Debe seleccionar una imagen para su foto de perfil');
+    }
+    const newPhotoUrl = `/uploads/avatars/${request.file.filename}`;
+    try {
+      const current = await selfService.getProfile(request.auth!.sub);
+      const profile = await selfService.updateProfile(request.auth!.sub, {
+        profilePhotoUrl: newPhotoUrl
+      });
+      if (current.profilePhotoUrl && current.profilePhotoUrl !== newPhotoUrl) {
+        await removeLocalAvatarIfExists(current.profilePhotoUrl);
+      }
+      auditEvent(request, 'UPDATE', 'OwnProfilePhoto', profile.id);
+      return ok(response, 'Foto de perfil actualizada correctamente', profile);
+    } catch (error) {
+      await removeLocalAvatarIfExists(newPhotoUrl);
+      throw error;
+    }
+  }
+);
+
+meRouter.delete('/me/profile/photo', async (request, response) => {
+  const current = await selfService.getProfile(request.auth!.sub);
+  const profile = await selfService.updateProfile(request.auth!.sub, {
+    profilePhotoUrl: null
+  });
+  await removeLocalAvatarIfExists(current.profilePhotoUrl);
+  auditEvent(request, 'DELETE', 'OwnProfilePhoto', profile.id);
+  return ok(response, 'Foto de perfil eliminada correctamente', profile);
 });
 
 meRouter.get('/me/attendance', async (request, response) => {

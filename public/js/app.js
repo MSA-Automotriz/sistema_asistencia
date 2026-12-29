@@ -139,6 +139,9 @@ import {
 import {
   loadProfile,
   saveProfile,
+  triggerProfilePhotoPicker,
+  uploadProfilePhoto,
+  removeProfilePhoto,
   changeOwnPassword,
   saveOwnRecoveryQuestions,
   deleteOwnDevice
@@ -372,6 +375,10 @@ function bindGlobalEvents() {
       copySystemLogs();
     } else if (id === 'refresh-profile') {
       loadProfile();
+    } else if (id === 'profile-avatar-trigger') {
+      triggerProfilePhotoPicker();
+    } else if (id === 'profile-photo-remove') {
+      removeProfilePhoto();
     } else if (id === 'notification-button') {
       const menu = query('#notification-menu');
       if (menu) {
@@ -522,6 +529,9 @@ function bindGlobalEvents() {
       setRequestFormType();
     } else if (target.id === 'requests-search') {
       setRequestSearch(target.value);
+    } else if (target.id === 'profile-photo-input') {
+      const file = target.files?.[0];
+      if (file) void uploadProfilePhoto(file);
     } else if (target.name === 'frequency' && target.closest('#backup-schedule-form')) {
       updateBackupFrequencyFields();
     }

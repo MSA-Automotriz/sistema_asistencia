@@ -1,0 +1,644 @@
+/* ==========================================================================
+   TEMA AÑO NUEVO 2027 — "Minimalista Claro (Marfil, Dorado, Carbón y Rojo MSA)"
+   Capa reversible sobre el tema de prueba.
+   Se activa con <html data-fiesta="anio-nuevo"> (ver /js/tema-prueba.js):
+   - Año Nuevo:       /?tema=anio-nuevo  (activo por defecto)
+   - Tema rojo MSA:   /?tema=prueba
+   - Tema original:   /?tema=normal
+   ========================================================================== */
+
+html[data-fiesta='anio-nuevo'] {
+  --ny-gold: #b8892d;
+  --ny-gold-bright: #d4af37;
+  --ny-gold-deep: #8f671c;
+  --ny-gold-soft: rgba(184, 137, 45, 0.1);
+  --ny-gold-tint: rgba(212, 175, 55, 0.14);
+  --ny-gold-line: rgba(184, 137, 45, 0.3);
+  --ny-red-soft: rgba(227, 6, 19, 0.08);
+  --ny-red-line: rgba(227, 6, 19, 0.24);
+  --ny-charcoal: #18181b;
+  --ny-charcoal-soft: #27272a;
+  --ny-shadow-card: 0 10px 28px rgba(24, 24, 27, 0.055), 0 1px 2px rgba(24, 24, 27, 0.04);
+  --ny-shadow-hover: 0 16px 34px rgba(24, 24, 27, 0.09);
+
+  /* Sobrescritura de tokens base */
+  --background: #f7f4ee;
+  --paper: #f7f4ee;
+  --paper-deep: #f1ece2;
+  --surface: #ffffff;
+  --border: #e6dfd2;
+  --line: #e6dfd2;
+  --ink: #18181b;
+  --ink-soft: #5c5852;
+  --teal: var(--primary);
+  --secondary: #18181b;
+}
+
+html[data-fiesta='anio-nuevo'] body {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(50% 35% at 0% 0%, rgba(227, 6, 19, 0.05) 0%, transparent 65%),
+    radial-gradient(60% 40% at 92% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+  background-size: auto;
+  background-repeat: no-repeat;
+}
+
+/* ---------- Pantalla de Login (#auth-screen) ---------- */
+html[data-fiesta='anio-nuevo'] .auth-shell {
+  background: #f3ede0;
+}
+
+html[data-fiesta='anio-nuevo'] .auth-visual {
+  color: var(--ny-charcoal);
+  background:
+    radial-gradient(70% 60% at 0% 0%, rgba(227, 6, 19, 0.1) 0%, transparent 60%),
+    linear-gradient(155deg, #fbf9f5 0%, #f5eee3 58%, #eee4d4 100%);
+  border-top: 4px solid var(--primary);
+  border-right: 1px solid var(--border);
+}
+
+html[data-fiesta='anio-nuevo'] .auth-visual-grid {
+  opacity: 0.7;
+  background-image:
+    linear-gradient(rgba(227, 6, 19, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(184, 137, 45, 0.08) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+html[data-fiesta='anio-nuevo'] .auth-visual::before {
+  border-color: rgba(227, 6, 19, 0.26);
+  box-shadow:
+    0 0 0 44px rgba(227, 6, 19, 0.1),
+    0 0 0 88px rgba(212, 175, 55, 0.08);
+}
+
+html[data-fiesta='anio-nuevo'] .auth-visual::after {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b8892d'%3E%3Cpath d='M12 1.5l2.4 8.1 8.1 2.4-8.1 2.4L12 22.5l-2.4-8.1L1.5 12l8.1-2.4z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+html[data-fiesta='anio-nuevo'] .eyebrow-light {
+  color: var(--primary);
+  letter-spacing: 0.14em;
+}
+
+html[data-fiesta='anio-nuevo'] .auth-visual h1 {
+  color: var(--ny-charcoal);
+  letter-spacing: -0.03em;
+}
+
+/* Insignia "¡Feliz Año Nuevo 2027!" en Login */
+html[data-fiesta='anio-nuevo'] .auth-visual-content h1::after {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  margin-top: 22px;
+  padding: 8px 16px 8px 36px;
+  border: 1px solid var(--ny-gold-line);
+  border-radius: 999px;
+  content: var(--ny-greeting, '¡Feliz Año Nuevo 2027!');
+  color: var(--ny-gold-deep);
+  background: rgba(255, 255, 255, 0.86)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b8892d'%3E%3Cpath d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/%3E%3C/svg%3E")
+    13px center / 15px 15px no-repeat;
+  box-shadow: 0 6px 18px rgba(184, 137, 45, 0.12);
+  font-size: 0.86rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+html[data-fiesta='anio-nuevo'] .signal {
+  height: 6px;
+  border-radius: 999px;
+}
+
+html[data-fiesta='anio-nuevo'] .signal-teal {
+  background: var(--primary);
+}
+
+html[data-fiesta='anio-nuevo'] .signal-amber {
+  background: linear-gradient(90deg, #b8892d, #d4af37);
+}
+
+html[data-fiesta='anio-nuevo'] .signal-coral {
+  background: var(--ny-charcoal);
+}
+
+html[data-fiesta='anio-nuevo'] .auth-time {
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--primary);
+  color: var(--ny-charcoal);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-fiesta='anio-nuevo'] .auth-panel {
+  background: #ffffff;
+}
+
+html[data-fiesta='anio-nuevo'] .brand-lockup:has(img:not([hidden])) {
+  border-bottom: 3px solid var(--primary);
+}
+
+/* ---------- Sidebar clara arquitectónica ---------- */
+html[data-fiesta='anio-nuevo'] .sidebar {
+  border-right: 1px solid var(--border);
+  color: var(--ink);
+  background: #ffffff;
+  box-shadow: inset 0 3px 0 var(--primary);
+}
+
+/* El logo del sidebar es blanco sobre transparente; se invierte a carbón nítido */
+html[data-fiesta='anio-nuevo'] #sidebar-logo {
+  filter: brightness(0) opacity(0.92);
+}
+
+html[data-fiesta='anio-nuevo'] .sidebar-brand:has(img:not([hidden])) {
+  border-left-color: var(--primary);
+}
+
+html[data-fiesta='anio-nuevo'] .sidebar-brand .brand-mark,
+html[data-fiesta='anio-nuevo'] .brand-mark {
+  color: #f6e2a5;
+  background: var(--ny-charcoal);
+}
+
+html[data-fiesta='anio-nuevo'] .sidebar-close-btn {
+  border-color: var(--border);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+html[data-fiesta='anio-nuevo'] .sidebar .nav-item {
+  border-radius: 10px;
+  color: var(--ink-soft);
+}
+
+html[data-fiesta='anio-nuevo'] .sidebar .nav-item:hover {
+  border-left-color: var(--ny-red-line);
+  color: var(--primary);
+  background: rgba(227, 6, 19, 0.04);
+}
+
+html[data-fiesta='anio-nuevo'] .sidebar .nav-item.active {
+  border-left-color: var(--ny-gold-bright);
+  color: #ffffff;
+  background: var(--primary);
+  box-shadow: 0 6px 16px rgba(227, 6, 19, 0.22);
+  font-weight: 800;
+}
+
+html[data-fiesta='anio-nuevo'] .sidebar-footer {
+  border-top-color: var(--border);
+}
+
+html[data-fiesta='anio-nuevo'] .sidebar-footer a {
+  color: var(--ink);
+}
+
+/* ---------- Cabecera roja MSA con destello dorado ---------- */
+html[data-fiesta='anio-nuevo'] .topbar {
+  min-height: 82px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(90deg, var(--primary) 0%, #c80511 100%);
+  box-shadow: inset 0 -2px 0 rgba(212, 175, 55, 0.55);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-fiesta='anio-nuevo'] #page-kicker {
+  color: rgba(255, 244, 214, 0.88);
+  letter-spacing: 0.08em;
+}
+
+html[data-fiesta='anio-nuevo'] #page-title {
+  color: #ffffff;
+}
+
+html[data-fiesta='anio-nuevo'] .notification-button {
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+html[data-fiesta='anio-nuevo'] .notification-button:hover {
+  border-color: rgba(255, 255, 255, 0.58);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.26);
+}
+
+html[data-fiesta='anio-nuevo'] .notification-count {
+  color: var(--primary);
+  background: #ffffff;
+}
+
+html[data-fiesta='anio-nuevo'] .topbar .install-app-button {
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+html[data-fiesta='anio-nuevo'] .topbar .install-app-button:hover {
+  border-color: #ffffff;
+  color: var(--primary);
+  background: #ffffff;
+}
+
+html[data-fiesta='anio-nuevo'] .initials {
+  border: 2px solid var(--ny-gold-bright);
+  color: var(--primary);
+  background: #ffffff;
+}
+
+html[data-fiesta='anio-nuevo'] .account-identity strong {
+  color: #ffffff;
+}
+
+html[data-fiesta='anio-nuevo'] .account-identity small {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+html[data-fiesta='anio-nuevo'] #logout-button {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  background: var(--ny-charcoal);
+}
+
+html[data-fiesta='anio-nuevo'] #logout-button:hover {
+  border-color: var(--ny-gold-bright);
+  color: #ffffff;
+  background: #27272a;
+}
+
+/* ---------- Hero rojo MSA con acento dorado de Año Nuevo ---------- */
+html[data-fiesta='anio-nuevo'] .view-heading:has(#dashboard-date) {
+  border-bottom: 2px solid rgba(212, 175, 55, 0.45);
+  border-radius: 0 0 28px 28px;
+  color: #ffffff;
+  background:
+    radial-gradient(85% 135% at 100% 0%, rgba(212, 175, 55, 0.28) 0%, transparent 55%),
+    linear-gradient(180deg, var(--primary) 0%, #b80510 100%);
+}
+
+html[data-fiesta='anio-nuevo'] .view-heading:has(#dashboard-date)::before {
+  background: repeating-linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.08) 0 3px,
+    transparent 3px 16px
+  );
+}
+
+html[data-fiesta='anio-nuevo'] #dashboard-welcome {
+  color: rgba(255, 244, 214, 0.9);
+  letter-spacing: 0.08em;
+}
+
+html[data-fiesta='anio-nuevo'] #dashboard-date {
+  display: block;
+  color: #ffffff;
+}
+
+/* Insignia "¡Feliz Año Nuevo 2027!" en Resumen */
+html[data-fiesta='anio-nuevo'] #dashboard-date::after {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  margin-top: 10px;
+  padding: 5px 14px 5px 32px;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 999px;
+  content: var(--ny-greeting, '¡Feliz Año Nuevo 2027!');
+  color: var(--ny-gold-deep);
+  background: #ffffff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b8892d'%3E%3Cpath d='M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z'/%3E%3C/svg%3E")
+    11px center / 14px 14px no-repeat;
+  box-shadow: 0 6px 16px rgba(17, 17, 17, 0.18);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+html[data-fiesta='anio-nuevo'] #refresh-dashboard {
+  color: var(--primary);
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(17, 17, 17, 0.22);
+}
+
+html[data-fiesta='anio-nuevo'] #refresh-dashboard::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e30613' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='23 4 23 10 17 10'/%3E%3Cpath d='M20.49 15a9 9 0 1 1-2.12-9.36L23 10'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+html[data-fiesta='anio-nuevo'] #refresh-dashboard:hover {
+  color: #ffffff;
+  background: var(--ny-charcoal);
+}
+
+html[data-fiesta='anio-nuevo'] #refresh-dashboard:hover::before {
+  filter: brightness(0) invert(1);
+}
+
+/* ---------- Tarjetas KPI ---------- */
+html[data-fiesta='anio-nuevo'] .metric-card {
+  --acc: var(--ny-charcoal);
+  border-color: var(--border);
+  background: #ffffff;
+  box-shadow: var(--ny-shadow-card);
+}
+
+html[data-fiesta='anio-nuevo'] .metric-card.metric-coral {
+  --acc: var(--primary);
+}
+
+html[data-fiesta='anio-nuevo'] .metric-card.metric-amber {
+  --acc: var(--ny-gold-deep);
+}
+
+html[data-fiesta='anio-nuevo'] .metric-card::before {
+  background: linear-gradient(180deg, var(--primary) 0%, #b80510 100%);
+}
+
+html[data-fiesta='anio-nuevo'] .metric-card.metric-amber::before,
+html[data-fiesta='anio-nuevo'] .metric-card.metric-sand::before {
+  background: linear-gradient(180deg, #d4af37 0%, #b8892d 100%);
+}
+
+html[data-fiesta='anio-nuevo'] .metric-card:not(article):hover {
+  border-color: var(--ny-red-line);
+  box-shadow: var(--ny-shadow-hover);
+}
+
+html[data-fiesta='anio-nuevo'] .metric-card:focus-visible {
+  outline-color: var(--primary);
+}
+
+html[data-fiesta='anio-nuevo'] #admin-dashboard-view .metric-card::after {
+  background-color: var(--ny-red-soft);
+}
+
+html[data-fiesta='anio-nuevo'] #admin-dashboard-view .metric-amber::after,
+html[data-fiesta='anio-nuevo'] #admin-dashboard-view .metric-sand::after {
+  background-color: var(--ny-gold-soft);
+}
+
+html[data-fiesta='anio-nuevo'] #admin-dashboard-view .metric-teal::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e30613' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpolyline points='16 11 18 13 22 9'/%3E%3C/svg%3E");
+}
+
+html[data-fiesta='anio-nuevo'] #admin-dashboard-view .metric-coral::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e30613' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cline x1='17' y1='8' x2='22' y2='13'/%3E%3Cline x1='22' y1='8' x2='17' y2='13'/%3E%3C/svg%3E");
+}
+
+html[data-fiesta='anio-nuevo'] #admin-dashboard-view .metric-amber::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f671c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E");
+}
+
+html[data-fiesta='anio-nuevo'] #admin-dashboard-view .metric-charcoal::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2318181b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2h4'/%3E%3Cpath d='M12 14l3-3'/%3E%3Ccircle cx='12' cy='14' r='8'/%3E%3C/svg%3E");
+}
+
+html[data-fiesta='anio-nuevo'] #admin-dashboard-view .metric-sand::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f671c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='22 7 13.5 15.5 8.5 10.5 2 17'/%3E%3Cpolyline points='16 7 22 7 22 13'/%3E%3C/svg%3E");
+}
+
+html[data-fiesta='anio-nuevo'] #admin-dashboard-view .metric-ink::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e30613' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cline x1='9' y1='13' x2='15' y2='13'/%3E%3Cline x1='9' y1='17' x2='13' y2='17'/%3E%3C/svg%3E");
+}
+
+/* ---------- Paneles, gráficos, anuncios y listas ---------- */
+html[data-fiesta='anio-nuevo'] .data-panel {
+  border-color: var(--border);
+  box-shadow: var(--ny-shadow-card);
+}
+
+html[data-fiesta='anio-nuevo'] .announcement-card-hero {
+  border-left: 4px solid var(--primary);
+}
+
+html[data-fiesta='anio-nuevo'] .announcement-badge {
+  border: 1px solid var(--ny-red-line);
+  color: var(--primary);
+  background: var(--ny-red-soft);
+}
+
+html[data-fiesta='anio-nuevo'] .count-badge {
+  color: #ffffff;
+  background: var(--primary);
+}
+
+html[data-fiesta='anio-nuevo'] .activity-filter-btn.active {
+  border-color: var(--primary);
+  color: #ffffff;
+  background: var(--primary);
+}
+
+html[data-fiesta='anio-nuevo'] .chart-bar {
+  background: linear-gradient(180deg, var(--primary) 0%, #b80510 100%);
+}
+
+html[data-fiesta='anio-nuevo'] .chart-bar.late,
+html[data-fiesta='anio-nuevo'] .entry-amber::before {
+  background: var(--ny-gold);
+}
+
+html[data-fiesta='anio-nuevo'] .entry-teal::before {
+  background: var(--primary);
+}
+
+html[data-fiesta='anio-nuevo'] .summary-value.text-teal {
+  color: var(--ink);
+}
+
+html[data-fiesta='anio-nuevo'] .summary-value.text-amber {
+  color: var(--ny-gold-deep);
+}
+
+html[data-fiesta='anio-nuevo'] .chart-summary-card,
+html[data-fiesta='anio-nuevo'] .roster-row {
+  border-color: var(--border);
+  background: #faf8f4;
+}
+
+html[data-fiesta='anio-nuevo'] .activity-avatar {
+  color: #f6e2a5;
+  background: var(--ny-charcoal);
+}
+
+html[data-fiesta='anio-nuevo'] .activity-card-item:hover {
+  border-color: var(--ny-red-line);
+}
+
+html[data-fiesta='anio-nuevo'] .empty-state {
+  border-color: var(--ny-gold-line);
+  background: #faf8f4;
+}
+
+/* ---------- Botones, formularios, notificaciones, tablas y modales ---------- */
+html[data-fiesta='anio-nuevo'] .primary-button {
+  color: #ffffff;
+  background: var(--primary);
+  box-shadow: 0 8px 18px rgba(227, 6, 19, 0.22);
+}
+
+html[data-fiesta='anio-nuevo'] .primary-button:hover {
+  background: var(--primary-hover);
+  box-shadow:
+    0 10px 22px rgba(227, 6, 19, 0.28),
+    inset 0 -2px 0 var(--ny-gold-bright);
+}
+
+html[data-fiesta='anio-nuevo'] .small-button.primary-button {
+  border-color: var(--primary);
+  color: #ffffff;
+  background: var(--primary);
+  box-shadow: 0 6px 14px rgba(227, 6, 19, 0.22);
+}
+
+html[data-fiesta='anio-nuevo'] .small-button.primary-button:hover {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+
+html[data-fiesta='anio-nuevo'] .quiet-button {
+  border: 1px solid var(--border);
+  color: var(--ink);
+  background: var(--paper-deep);
+}
+
+html[data-fiesta='anio-nuevo'] .quiet-button:hover {
+  background: #e8e0d1;
+}
+
+html[data-fiesta='anio-nuevo'] .text-button,
+html[data-fiesta='anio-nuevo'] .table-empty-content strong {
+  color: var(--primary);
+}
+
+html[data-fiesta='anio-nuevo'] input:focus,
+html[data-fiesta='anio-nuevo'] select:focus,
+html[data-fiesta='anio-nuevo'] textarea:focus,
+html[data-fiesta='anio-nuevo'] .table-search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ny-red-soft);
+}
+
+html[data-fiesta='anio-nuevo'] .segmented-control input:checked + span {
+  color: #ffffff;
+  background: var(--primary);
+}
+
+html[data-fiesta='anio-nuevo'] .notification-entry.unread,
+html[data-fiesta='anio-nuevo'] .notification-item.unread {
+  border-left-color: var(--primary);
+  background: rgba(227, 6, 19, 0.04);
+  box-shadow: none;
+}
+
+html[data-fiesta='anio-nuevo'] th {
+  color: var(--ink-soft);
+  background: var(--paper-deep);
+}
+
+html[data-fiesta='anio-nuevo'] tbody tr:hover td {
+  background: #faf8f4;
+}
+
+html[data-fiesta='anio-nuevo'] .toast {
+  border-radius: 14px;
+  box-shadow: 0 14px 32px rgba(24, 24, 27, 0.14);
+}
+
+html[data-fiesta='anio-nuevo'] .dialog {
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--primary);
+  border-radius: 16px;
+}
+
+/* ---------- Móvil / Tablet ---------- */
+@media (max-width: 900px) {
+  html[data-fiesta='anio-nuevo'] .auth-panel {
+    border-top: 1px solid var(--ny-gold-line);
+    box-shadow: 0 -10px 30px rgba(24, 24, 27, 0.08);
+  }
+
+  html[data-fiesta='anio-nuevo'] .auth-visual-content h1::after {
+    margin-top: 14px;
+    padding: 6px 13px 6px 31px;
+    font-size: 0.78rem;
+  }
+
+  html[data-fiesta='anio-nuevo'] .topbar {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(90deg, var(--primary) 0%, #c80511 100%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  html[data-fiesta='anio-nuevo'] .mobile-nav-button {
+    border-color: rgba(255, 255, 255, 0.32);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  html[data-fiesta='anio-nuevo'] .mobile-bottom-nav {
+    border-top: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 -8px 28px rgba(24, 24, 27, 0.08);
+  }
+
+  html[data-fiesta='anio-nuevo'] .mobile-nav-item.active,
+  html[data-fiesta='anio-nuevo'] .mobile-nav-item:hover {
+    border-left: 0;
+    color: var(--primary);
+    background: transparent;
+  }
+
+  html[data-fiesta='anio-nuevo'] .mobile-nav-item.active svg {
+    color: #ffffff;
+    background: var(--primary);
+    box-shadow: 0 4px 12px rgba(227, 6, 19, 0.26);
+  }
+
+  html[data-fiesta='anio-nuevo'] .mobile-nav-item:not(.active):hover svg {
+    background: var(--ny-gold-soft);
+  }
+}
+
+@media (max-width: 620px) {
+  html[data-fiesta='anio-nuevo'] .auth-visual-content h1::after {
+    margin-top: 12px;
+    padding: 5px 12px 5px 28px;
+    background-position: 10px center;
+    background-size: 13px 13px;
+    font-size: 0.74rem;
+  }
+
+  html[data-fiesta='anio-nuevo'] #dashboard-date::after {
+    margin-top: 8px;
+    padding: 4px 12px 4px 28px;
+    background-position: 10px center;
+    background-size: 12px 12px;
+    font-size: 0.72rem;
+  }
+
+  /* Iconos blancos para la cabecera roja móvil */
+  html[data-fiesta='anio-nuevo'] #logout-button::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpolyline points='16 17 21 12 16 7'/%3E%3Cline x1='21' y1='12' x2='9' y2='12'/%3E%3C/svg%3E");
+  }
+
+  html[data-fiesta='anio-nuevo'] #logout-button:hover::before {
+    filter: none;
+  }
+
+  html[data-fiesta='anio-nuevo'] .topbar .install-app-button::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='7 10 12 15 17 10'/%3E%3Cline x1='12' y1='15' x2='12' y2='3'/%3E%3C/svg%3E");
+  }
+
+  html[data-fiesta='anio-nuevo'] .topbar .install-app-button:hover::before {
+    filter: invert(13%) sepia(95%) saturate(6000%) hue-rotate(354deg);
+  }
+}

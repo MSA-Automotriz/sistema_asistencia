@@ -165,7 +165,10 @@ export class EmployeeSelfService {
   }
 
   async updateProfile(userId: string, input: UpdateOwnProfileInput) {
-    await this.getProfile(userId);
+    const existing = await prisma.employee.findUnique({ where: { userId }, select: { id: true } });
+    if (!existing) {
+      throw new AppError(404, 'No existe un perfil de empleado asociado a este usuario');
+    }
     return prisma.$transaction(async (transaction) => {
       if (input.profilePhotoUrl !== undefined) {
         await transaction.employee.update({
