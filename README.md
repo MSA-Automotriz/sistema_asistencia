@@ -97,8 +97,7 @@ msa_asistencia/
 ├── prisma/                        # Esquema de Prisma, semillas y migraciones MySQL
 │   ├── migrations/                # Historial de migraciones SQL
 │   ├── schema.prisma              # Definición de modelos de datos y relaciones
-│   ├── seed.ts                    # Semillas de roles, usuarios y permisos del sistema
-│   └── seed-employees.ts          # Datos demostrativos de colaboradores
+│   └── seed.ts                    # Semillas de roles, usuarios y permisos del sistema
 ├── public/                        # Frontend SPA & PWA (Vanilla JS modular)
 │   ├── css/                       # Sistema modular de diseño (base, componentes, vistas)
 │   ├── images/                    # Recursos visuales e identidad corporativa

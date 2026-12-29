@@ -7,7 +7,9 @@ coverage/
 *.log
 logs/*.log
 !logs/.gitkeep
-prisma/*.dbnode_modules
+prisma/*.db
+prisma/seed-employees.ts
+prisma/update-sedes-from-images.ts
 public/uploads/*
 !public/uploads/**/.gitkeep
 scratch/

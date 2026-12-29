@@ -13,8 +13,6 @@ export declare const env: {
     GPS_RADIUS_METERS: number;
     CORS_ORIGIN: string;
     BACKUP_DIRECTORY: string;
-    VAPID_PUBLIC_KEY: string;
-    VAPID_PRIVATE_KEY: string;
     VAPID_SUBJECT: string;
     SMTP_HOST?: string | undefined;
     SMTP_PORT?: number | undefined;
@@ -22,4 +20,6 @@ export declare const env: {
     SMTP_PASSWORD?: string | undefined;
     SMTP_FROM?: string | undefined;
     MYSQLDUMP_PATH?: string | undefined;
+    VAPID_PUBLIC_KEY?: string | undefined;
+    VAPID_PRIVATE_KEY?: string | undefined;
 };

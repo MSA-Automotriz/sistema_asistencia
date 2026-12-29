@@ -23,7 +23,7 @@ export class PushService {
         }
     }
     getPublicKey() {
-        return env.VAPID_PUBLIC_KEY;
+        return env.VAPID_PUBLIC_KEY ?? '';
     }
     async saveSubscription(userId, data, userAgent) {
         return prisma.pushSubscription.upsert({

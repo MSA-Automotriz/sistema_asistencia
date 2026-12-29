@@ -42,7 +42,7 @@ export class PushService {
   }
 
   getPublicKey(): string {
-    return env.VAPID_PUBLIC_KEY;
+    return env.VAPID_PUBLIC_KEY ?? '';
   }
 
   async saveSubscription(userId: string, data: SubscribeInput, userAgent?: string) {
