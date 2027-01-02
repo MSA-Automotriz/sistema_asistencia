@@ -8,7 +8,7 @@ import {
   toggleNotificationSound
 } from '../../components/sound.js';
 
-const NOTIFICATION_POLL_INTERVAL_MS = 30_000;
+const NOTIFICATION_POLL_INTERVAL_MS = 60_000;
 let notificationPollTimer = null;
 let visibilityHandlerBound = false;
 let notificationsBaselineLoaded = false;

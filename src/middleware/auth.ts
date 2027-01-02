@@ -6,6 +6,8 @@ import { prisma } from '../database/prisma.js';
 
 type AuthPayload = NonNullable<Request['auth']>;
 
+const LAST_ACTIVE_REFRESH_MS = 60_000;
+
 export const authenticate = async (request: Request, _response: Response, next: NextFunction) => {
   const token = request.header('authorization')?.replace(/^Bearer\s+/i, '');
   if (!token) return next(new AppError(401, 'Token de acceso requerido'));
@@ -27,10 +29,13 @@ export const authenticate = async (request: Request, _response: Response, next: 
         expiresAt: { gt: new Date() },
         user: { is: { status: 'ACTIVE' } }
       },
-      select: { id: true }
+      select: { id: true, lastActiveAt: true }
     });
     if (!session) return next(new AppError(401, 'Sesión inválida o vencida'));
-    await prisma.session.update({ where: { id: session.id }, data: { lastActiveAt: new Date() } });
+    // Evita una escritura en BD por cada petición: solo se refresca cada 60 s
+    if (Date.now() - session.lastActiveAt.getTime() > LAST_ACTIVE_REFRESH_MS) {
+      await prisma.session.update({ where: { id: session.id }, data: { lastActiveAt: new Date() } });
+    }
     request.auth = payload;
     return next();
   } catch (error) {

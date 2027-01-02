@@ -6,7 +6,8 @@ import { env } from '../config/env.js';
  */
 export const authRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutos
-    limit: env.NODE_ENV === 'test' ? 1000 : 200, // 200 intentos en producción/dev, relajado en tests automáticos
+    limit: env.NODE_ENV === 'test' ? 1000 : 200, // 200 intentos fallidos en producción/dev
+    skipSuccessfulRequests: true,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     message: {

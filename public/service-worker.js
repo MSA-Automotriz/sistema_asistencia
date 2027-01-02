@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'msa-asistencia-';
-const CACHE_NAME = `${CACHE_PREFIX}v41`;
+const CACHE_NAME = `${CACHE_PREFIX}v45`;
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -26,7 +26,6 @@ const APP_SHELL = [
   '/css/views/calendar.css',
   '/css/views/tickets.css',
   '/css/themes/tema-prueba.css',
-  '/css/themes/tema-anio-nuevo.css',
   '/views/dashboard/dashboard.html',
   '/views/attendance/attendance.html',
   '/views/history/history.html',

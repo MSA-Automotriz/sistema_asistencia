@@ -421,14 +421,6 @@ html[data-tema='prueba'] .sidebar {
     -webkit-backdrop-filter: none;
   }
 
-  html[data-tema='prueba'] .mobile-nav-button {
-    border-color: var(--tp-glass-line);
-    border-radius: 12px;
-    color: #ffffff;
-    background: var(--tp-glass);
-    box-shadow: none;
-  }
-
   html[data-tema='prueba'] .mobile-bottom-nav {
     border-top: 0;
     border-radius: 22px 22px 0 0;

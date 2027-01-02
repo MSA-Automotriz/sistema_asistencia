@@ -4,17 +4,18 @@ import { fileURLToPath } from 'node:url';
 import compression from 'compression';
 import cors from 'cors';
 import express from 'express';
-import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import swaggerUi from 'swagger-ui-express';
 import { apiRouter } from './routes/api.js';
 import { env } from './config/env.js';
+import { apiRateLimiter } from './middleware/api-rate-limit.js';
 import { applicationFirewall } from './middleware/firewall.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { logger } from './utils/logger.js';
 import { swaggerSpec } from './docs/swagger.js';
 export const app = express();
+app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(helmet({
     contentSecurityPolicy: {
@@ -28,6 +29,7 @@ app.use(helmet({
                 'blob:',
                 'https://server.arcgisonline.com',
                 'https://*.tile.openstreetmap.org',
+                'https://tile.openstreetmap.org'
             ],
             connectSrc: [
                 "'self'",
@@ -69,12 +71,7 @@ const leafletDir = candidateLeafletDirs.find((dir) => fs.existsSync(dir)) || can
 app.use('/vendor/leaflet', express.static(leafletDir));
 app.use(express.static(publicDir));
 app.use(morgan('combined', { stream: { write: (message) => logger.info(message.trim()) } }));
-app.use('/api', rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 300,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false
-}));
+app.use('/api', apiRateLimiter);
 app.use('/api', applicationFirewall);
 app.use('/api/v1', apiRouter);
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));

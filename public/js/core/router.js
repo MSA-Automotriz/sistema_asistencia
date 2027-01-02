@@ -60,7 +60,15 @@ export function renderSidebarNavigation() {
       item.hidden = !viewPermissions[target];
     }
   });
+
+  const apiLink = query('#sidebar-api-link');
+  if (apiLink) {
+    const normalizedRole = String(userRole || '').trim().toLowerCase();
+    apiLink.hidden = !['sistemas', 'administrador', 'admin'].includes(normalizedRole);
+  }
 }
+
+const MOBILE_PRIMARY_VIEWS = new Set(['dashboard', 'attendance', 'requests', 'calendar']);
 
 export async function setView(viewName) {
   clearMessage();
@@ -73,6 +81,11 @@ export async function setView(viewName) {
   queryAll('.nav-item').forEach((item) =>
     item.classList.toggle('active', item.dataset.viewTarget === viewName)
   );
+  const mobileMoreBtn = query('#mobile-more-nav');
+  if (mobileMoreBtn) {
+    mobileMoreBtn.classList.toggle('active', !MOBILE_PRIMARY_VIEWS.has(viewName));
+    mobileMoreBtn.setAttribute('aria-expanded', 'false');
+  }
 
   const titles = {
     dashboard: ['Operación', 'Resumen general'],

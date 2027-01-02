@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import { AppError } from '../common/errors/app-error.js';
 import { env } from '../config/env.js';
 import { prisma } from '../database/prisma.js';
+const LAST_ACTIVE_REFRESH_MS = 60_000;
 export const authenticate = async (request, _response, next) => {
     const token = request.header('authorization')?.replace(/^Bearer\s+/i, '');
     if (!token)
@@ -24,11 +25,14 @@ export const authenticate = async (request, _response, next) => {
                 expiresAt: { gt: new Date() },
                 user: { is: { status: 'ACTIVE' } }
             },
-            select: { id: true }
+            select: { id: true, lastActiveAt: true }
         });
         if (!session)
             return next(new AppError(401, 'Sesión inválida o vencida'));
-        await prisma.session.update({ where: { id: session.id }, data: { lastActiveAt: new Date() } });
+        // Evita una escritura en BD por cada petición: solo se refresca cada 60 s
+        if (Date.now() - session.lastActiveAt.getTime() > LAST_ACTIVE_REFRESH_MS) {
+            await prisma.session.update({ where: { id: session.id }, data: { lastActiveAt: new Date() } });
+        }
         request.auth = payload;
         return next();
     }

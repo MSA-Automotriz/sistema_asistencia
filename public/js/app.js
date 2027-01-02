@@ -268,6 +268,19 @@ function bindGlobalEvents() {
     if (target.id === 'sidebar-backdrop') {
       query('#sidebar')?.classList.remove('open');
       target.classList.remove('open');
+      query('#mobile-more-nav')?.setAttribute('aria-expanded', 'false');
+      return;
+    }
+
+    // Mostrar/ocultar contraseña en login y recuperación
+    const togglePassBtn = target.closest('[data-toggle-password]');
+    if (togglePassBtn) {
+      const input = query(`#${togglePassBtn.dataset.togglePassword}`);
+      if (input) {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        togglePassBtn.setAttribute('aria-pressed', String(show));
+      }
       return;
     }
 
@@ -316,14 +329,16 @@ function bindGlobalEvents() {
       showRecovery();
     } else if (id === 'logout-button') {
       signOut();
-    } else if (id === 'nav-toggle' || id === 'mobile-more-nav') {
+    } else if (id === 'mobile-more-nav') {
       const sidebar = query('#sidebar');
       const backdrop = query('#sidebar-backdrop');
-      const isOpen = sidebar?.classList.toggle('open');
-      backdrop?.classList.toggle('open', Boolean(isOpen));
+      const isOpen = Boolean(sidebar?.classList.toggle('open'));
+      backdrop?.classList.toggle('open', isOpen);
+      button.setAttribute('aria-expanded', String(isOpen));
     } else if (id === 'sidebar-close') {
       query('#sidebar')?.classList.remove('open');
       query('#sidebar-backdrop')?.classList.remove('open');
+      query('#mobile-more-nav')?.setAttribute('aria-expanded', 'false');
     } else if (id === 'theme-toggle-button') {
       toggleTheme();
     } else if (id === 'refresh-dashboard') {
@@ -555,6 +570,15 @@ function bindGlobalEvents() {
     void synchronizeOfflineQueue();
     if (query('[data-view="attendance"]')?.classList.contains('active'))
       void prepareOfflinePermit(false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    query('#sidebar')?.classList.remove('open');
+    query('#sidebar-backdrop')?.classList.remove('open');
+    query('#mobile-more-nav')?.setAttribute('aria-expanded', 'false');
+    const notifMenu = query('#notification-menu');
+    if (notifMenu && !notifMenu.hidden) notifMenu.hidden = true;
   });
 }
 
